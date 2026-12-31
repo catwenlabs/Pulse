@@ -192,3 +192,55 @@ func TestLoadRejectsEmptyRolesAndDeduplicates(t *testing.T) {
 		t.Errorf("Roles = %v", cfg.Roles)
 	}
 }
+
+func TestLoadSentryConfiguration(t *testing.T) {
+	cfg, err := Load(func(string) (string, bool) { return "", false })
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	if cfg.SentryDSN != "" || cfg.SentryEnvironment != "development" || cfg.SentryTracesSampleRate != 1.0 {
+		t.Errorf("Sentry defaults = %+v", cfg)
+	}
+
+	prodCfg, err := Load(func(key string) (string, bool) {
+		env := map[string]string{
+			"SENTRY_DSN":         "https://key@o123.ingest.sentry.io/456",
+			"SENTRY_WEB_DSN":     "https://webkey@o123.ingest.sentry.io/789",
+			"SENTRY_ENVIRONMENT": "production",
+			"SENTRY_RELEASE":     "pulse@1.0.0",
+		}
+		v, ok := env[key]
+		return v, ok
+	})
+	if err != nil {
+		t.Fatalf("Load() prod error = %v", err)
+	}
+	if prodCfg.SentryDSN != "https://key@o123.ingest.sentry.io/456" ||
+		prodCfg.SentryWebDSN != "https://webkey@o123.ingest.sentry.io/789" ||
+		prodCfg.SentryEnvironment != "production" ||
+		prodCfg.SentryRelease != "pulse@1.0.0" ||
+		prodCfg.SentryTracesSampleRate != 0.1 {
+		t.Errorf("Sentry prod config = %+v", prodCfg)
+	}
+
+	customRateCfg, err := Load(func(key string) (string, bool) {
+		if key == "SENTRY_TRACES_SAMPLE_RATE" {
+			return "0.25", true
+		}
+		return "", false
+	})
+	if err != nil {
+		t.Fatalf("Load() custom rate error = %v", err)
+	}
+	if customRateCfg.SentryTracesSampleRate != 0.25 {
+		t.Errorf("SentryTracesSampleRate = %v, want 0.25", customRateCfg.SentryTracesSampleRate)
+	}
+
+	for _, bad := range []string{"-0.1", "1.5", "not-a-number"} {
+		if _, err := Load(func(key string) (string, bool) {
+			return bad, key == "SENTRY_TRACES_SAMPLE_RATE"
+		}); err == nil {
+			t.Errorf("Load(SENTRY_TRACES_SAMPLE_RATE=%q) error = nil, want error", bad)
+		}
+	}
+}

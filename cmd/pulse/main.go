@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/getsentry/sentry-go"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/catwenlabs/pulse/internal/ai"
@@ -27,6 +28,7 @@ import (
 	"github.com/catwenlabs/pulse/internal/events"
 	"github.com/catwenlabs/pulse/internal/ingestion"
 	"github.com/catwenlabs/pulse/internal/platform/httpclient"
+	"github.com/catwenlabs/pulse/internal/platform/telemetry"
 	"github.com/catwenlabs/pulse/internal/preview"
 	"github.com/catwenlabs/pulse/internal/scheduler"
 	"github.com/catwenlabs/pulse/internal/security"
@@ -53,7 +55,23 @@ func run() error {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	return runContext(ctx, cfg)
+
+	shutdownTelemetry, err := telemetry.Init(ctx, telemetry.Options{
+		DSN:              cfg.SentryDSN,
+		Environment:      cfg.SentryEnvironment,
+		Release:          cfg.SentryRelease,
+		TracesSampleRate: cfg.SentryTracesSampleRate,
+	})
+	if err != nil {
+		return fmt.Errorf("configure telemetry: %w", err)
+	}
+	defer shutdownTelemetry()
+
+	if err := runContext(ctx, cfg); err != nil {
+		sentry.CaptureException(err)
+		return err
+	}
+	return nil
 }
 
 func runContext(ctx context.Context, cfg config.Config, ready ...chan<- struct{}) error {
@@ -235,8 +253,18 @@ func runContext(ctx context.Context, cfg config.Config, ready ...chan<- struct{}
 	}
 
 	server := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           httpserver.NewHandlerWithWebAndEvents(backend, os.DirFS(cfg.WebDir), changeHub),
+		Addr: cfg.HTTPAddr,
+		Handler: httpserver.NewHandlerWithWebEventsAndSentry(
+			backend,
+			os.DirFS(cfg.WebDir),
+			changeHub,
+			httpserver.WebSentryConfig{
+				DSN:              cfg.SentryWebDSN,
+				Environment:      cfg.SentryEnvironment,
+				Release:          cfg.SentryRelease,
+				TracesSampleRate: cfg.SentryTracesSampleRate,
+			},
+		),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

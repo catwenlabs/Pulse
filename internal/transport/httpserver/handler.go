@@ -20,6 +20,8 @@ import (
 	"time"
 	"unicode"
 
+	sentryhttp "github.com/getsentry/sentry-go/http"
+
 	"github.com/catwenlabs/pulse/internal/ai"
 	"github.com/catwenlabs/pulse/internal/aichat"
 	"github.com/catwenlabs/pulse/internal/document"
@@ -142,31 +144,51 @@ type opdsBackend interface {
 	ImportOPDSBook(context.Context, document.OPDSImportInput) (document.Document, error)
 }
 
+type WebSentryConfig struct {
+	DSN              string  `json:"dsn,omitempty"`
+	Environment      string  `json:"environment,omitempty"`
+	Release          string  `json:"release,omitempty"`
+	TracesSampleRate float64 `json:"tracesSampleRate"`
+}
+
 func NewHandler(backends ...Backend) http.Handler {
 	var backend Backend
 	if len(backends) > 0 {
 		backend = backends[0]
 	}
-	return newHandler(backend, nil, nil)
+	return newHandler(backend, nil, nil, WebSentryConfig{})
 }
 
 func NewHandlerWithWeb(backend Backend, web fs.FS) http.Handler {
-	return newHandler(backend, web, nil)
+	return newHandler(backend, web, nil, WebSentryConfig{})
 }
 
 func NewHandlerWithWebAndEvents(backend Backend, web fs.FS, hub *events.LibraryChangeHub) http.Handler {
-	return newHandler(backend, web, hub)
+	return newHandler(backend, web, hub, WebSentryConfig{})
 }
 
-func newHandler(backend Backend, web fs.FS, hub *events.LibraryChangeHub) http.Handler {
+func NewHandlerWithWebEventsAndSentry(
+	backend Backend,
+	web fs.FS,
+	hub *events.LibraryChangeHub,
+	webSentry WebSentryConfig,
+) http.Handler {
+	return newHandler(backend, web, hub, webSentry)
+}
+
+func newHandler(backend Backend, web fs.FS, hub *events.LibraryChangeHub, sentryConfigs ...WebSentryConfig) http.Handler {
+	var webSentry WebSentryConfig
+	if len(sentryConfigs) > 0 {
+		webSentry = sentryConfigs[0]
+	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 
 	if backend == nil {
-		registerWeb(mux, web)
-		return withGzip(mux)
+		registerWeb(mux, web, webSentry)
+		return withSentryHTTP(withGzip(mux))
 	}
 	if hub != nil {
 		mux.HandleFunc("GET /api/v1/events", streamLibraryChanges(hub))
@@ -256,8 +278,26 @@ func newHandler(backend Backend, web fs.FS, hub *events.LibraryChangeHub) http.H
 	mux.HandleFunc("POST /api/v1/rules/{id}/replay", replayRule(backend))
 	mux.HandleFunc("GET /api/v1/export/config", exportConfig(backend))
 	registerAIChatRoutes(mux, backend)
-	registerWeb(mux, web)
-	return withGzip(mux)
+	registerWeb(mux, web, webSentry)
+	return withSentryHTTP(withGzip(mux))
+}
+
+func withSentryHTTP(next http.Handler) http.Handler {
+	sentryHandler := sentryhttp.New(sentryhttp.Options{
+		Repanic:         true,
+		WaitForDelivery: false,
+		Timeout:         2 * time.Second,
+	})
+	wrapped := sentryHandler.Handle(next)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer func() {
+			if rec := recover(); rec != nil {
+				slog.ErrorContext(r.Context(), "panic recovered in HTTP handler", "panic", fmt.Sprint(rec), "method", r.Method, "path", r.URL.Path)
+				writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+			}
+		}()
+		wrapped.ServeHTTP(w, r)
+	})
 }
 
 func listStories(backend Backend) http.HandlerFunc {
@@ -1894,7 +1934,7 @@ func archiveSource(backend Backend) http.HandlerFunc {
 	}
 }
 
-func registerWeb(mux *http.ServeMux, web fs.FS) {
+func registerWeb(mux *http.ServeMux, web fs.FS, webSentry WebSentryConfig) {
 	if web == nil {
 		return
 	}
@@ -1907,21 +1947,38 @@ func registerWeb(mux *http.ServeMux, web fs.FS) {
 		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
 		w.Header().Set("X-Frame-Options", "DENY")
 		name := strings.TrimPrefix(path.Clean(request.URL.Path), "/")
-		if name == "." {
-			name = "index.html"
+		if name == "" || name == "." || name == "index.html" {
+			serveIndexHTML(w, web, webSentry)
+			return
 		}
 		if info, err := fs.Stat(web, name); err == nil && !info.IsDir() {
 			files.ServeHTTP(w, request)
 			return
 		}
-		index, err := fs.ReadFile(web, "index.html")
-		if err != nil {
-			http.NotFound(w, request)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write(index)
+		serveIndexHTML(w, web, webSentry)
 	})
+}
+
+func serveIndexHTML(w http.ResponseWriter, web fs.FS, webSentry WebSentryConfig) {
+	index, err := fs.ReadFile(web, "index.html")
+	if err != nil {
+		http.NotFound(w, &http.Request{})
+		return
+	}
+	if webSentry.DSN != "" {
+		if payload, err := json.Marshal(webSentry); err == nil {
+			snippet := "<script>window.__PULSE_SENTRY__=" + string(payload) + ";</script>"
+			html := string(index)
+			if strings.Contains(html, "</head>") {
+				html = strings.Replace(html, "</head>", snippet+"</head>", 1)
+			} else {
+				html = snippet + html
+			}
+			index = []byte(html)
+		}
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_, _ = w.Write(index)
 }
 
 func importOPML(backend Backend) http.HandlerFunc {

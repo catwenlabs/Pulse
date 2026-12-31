@@ -43,6 +43,11 @@ type Config struct {
 	AIChatMaxInputTokens     int
 	AIChatMaxConcurrent      int
 	AIChatProviderInputLimit int
+	SentryDSN                string
+	SentryWebDSN             string
+	SentryEnvironment        string
+	SentryRelease            string
+	SentryTracesSampleRate   float64
 }
 
 type LookupEnv func(string) (string, bool)
@@ -66,6 +71,8 @@ func Load(lookup LookupEnv) (Config, error) {
 		AIMaxActiveJobs:         4,
 		AIChatMaxInputTokens:    16000,
 		AIChatMaxConcurrent:     4,
+		SentryEnvironment:       "development",
+		SentryTracesSampleRate:  1.0,
 	}
 
 	if value, ok := lookup("PULSE_HTTP_ADDR"); ok && strings.TrimSpace(value) != "" {
@@ -169,6 +176,30 @@ func Load(lookup LookupEnv) (Config, error) {
 			return Config{}, fmt.Errorf("invalid PULSE_AI_CHAT_PROVIDER_INPUT_LIMIT: non-negative integer required")
 		}
 		cfg.AIChatProviderInputLimit = limit
+	}
+	if value, ok := lookup("SENTRY_DSN"); ok {
+		cfg.SentryDSN = strings.TrimSpace(value)
+	}
+	if value, ok := lookup("SENTRY_WEB_DSN"); ok && strings.TrimSpace(value) != "" {
+		cfg.SentryWebDSN = strings.TrimSpace(value)
+	} else if value, ok := lookup("VITE_SENTRY_DSN"); ok && strings.TrimSpace(value) != "" {
+		cfg.SentryWebDSN = strings.TrimSpace(value)
+	}
+	if value, ok := lookup("SENTRY_ENVIRONMENT"); ok && strings.TrimSpace(value) != "" {
+		cfg.SentryEnvironment = strings.TrimSpace(value)
+	}
+	if value, ok := lookup("SENTRY_RELEASE"); ok {
+		cfg.SentryRelease = strings.TrimSpace(value)
+	}
+	if env := strings.ToLower(cfg.SentryEnvironment); env != "development" && env != "local" {
+		cfg.SentryTracesSampleRate = 0.1
+	}
+	if value, ok := lookup("SENTRY_TRACES_SAMPLE_RATE"); ok && strings.TrimSpace(value) != "" {
+		rate, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+		if err != nil || rate < 0 || rate > 1 {
+			return Config{}, fmt.Errorf("invalid SENTRY_TRACES_SAMPLE_RATE: number between 0 and 1 required")
+		}
+		cfg.SentryTracesSampleRate = rate
 	}
 	if cfg.EmbeddingProvider == "" {
 		cfg.EmbeddingProvider = "disabled"

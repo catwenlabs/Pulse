@@ -151,6 +151,30 @@ func TestLibraryEventsSendHeartbeatsAndStopOnCancellation(t *testing.T) {
 	}
 }
 
+func TestWebServesRuntimeSentryConfigInIndexHTML(t *testing.T) {
+	web := fstest.MapFS{
+		"index.html": {Data: []byte("<html><head><title>Pulse</title></head><body>ok</body></html>")},
+	}
+	handler := NewHandlerWithWebEventsAndSentry(nil, web, nil, WebSentryConfig{
+		DSN:              "https://webkey@o123.ingest.sentry.io/789",
+		Environment:      "production",
+		Release:          "sha-1234",
+		TracesSampleRate: 0.1,
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	res := httptest.NewRecorder()
+	handler.ServeHTTP(res, req)
+
+	if res.Code != http.StatusOK {
+		t.Fatalf("status = %d, want 200", res.Code)
+	}
+	body := res.Body.String()
+	if !strings.Contains(body, `window.__PULSE_SENTRY__={"dsn":"https://webkey@o123.ingest.sentry.io/789","environment":"production","release":"sha-1234","tracesSampleRate":0.1};</script></head>`) {
+		t.Fatalf("index.html missing runtime Sentry snippet: %q", body)
+	}
+}
+
 type testStreamWriter struct {
 	mu         sync.Mutex
 	header     http.Header
