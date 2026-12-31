@@ -340,7 +340,7 @@ export const StoryListItem = memo(function StoryListItem({
         aria-expanded={expanded}
         onClick={() => (expanded ? close() : open())}
       >
-        <span className={cn('size-1.5 rounded-full bg-primary', row.read && 'border border-muted-foreground bg-transparent')} aria-hidden="true" />
+        <span className={cn('status status-xs', row.read ? 'bg-base-content/25' : 'status-primary')} aria-hidden="true" />
         <span className="truncate text-sm font-medium text-muted-foreground max-md:hidden">
           {row.label && <span className="ai-reference-label">{row.label} </span>}
           <HighlightText text={row.sourceLabel} query={row.highlightQuery ?? ''} />
@@ -392,7 +392,7 @@ export const StoryListItem = memo(function StoryListItem({
                   <div className="flex min-w-0 shrink-0 items-center gap-1">
                     <Button
                       unstyled
-                      className="inline-flex min-h-9 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-1.5 text-xs font-medium text-muted-foreground hover:text-primary hover:underline hover:underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="btn btn-ghost btn-xs min-h-9 gap-1.5 text-base-content/70 hover:text-primary"
                       aria-label={summaryActionLabel}
                       disabled={summaryRequestPending || storyQuery.isPending}
                       onClick={requestSummary}
@@ -402,7 +402,7 @@ export const StoryListItem = memo(function StoryListItem({
                     </Button>
                     <DropdownMenu open={actionMenuOpen} onOpenChange={setActionMenuOpen}>
                       <DropdownMenuTrigger asChild>
-                        <Button unstyled className="grid size-10 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="更多操作"><MoreHorizontal className="size-4" aria-hidden="true" /></Button>
+                        <Button unstyled className="btn btn-ghost btn-square btn-sm size-10 text-base-content/70 hover:text-base-content" aria-label="更多操作"><MoreHorizontal className="size-4" aria-hidden="true" /></Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
                         <DropdownMenuItem onSelect={() => void applyPatch({ read: false })}>标记未读</DropdownMenuItem>
@@ -429,7 +429,7 @@ export const StoryListItem = memo(function StoryListItem({
                     </DropdownMenu>
                     <Button
                       unstyled
-                      className="grid size-10 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                      className="btn btn-ghost btn-square btn-sm size-10 text-base-content/70 hover:text-base-content"
                       aria-label="关闭文章"
                       onClick={close}
                     >
@@ -514,7 +514,7 @@ export const StoryListItem = memo(function StoryListItem({
                       <Button
                         key={target.storyId}
                         unstyled
-                        className="rounded border border-border px-2 py-0.5 text-xs hover:bg-accent"
+                        className="btn btn-outline btn-xs border-base-300 font-normal hover:bg-base-200"
                         onClick={() => void mergeInto(target)}
                       >
                         合并到：{target.title}
@@ -581,6 +581,7 @@ export const StoryListItem = memo(function StoryListItem({
                 <label className="flex items-center gap-2" key={option}>
                   <input
                     type="checkbox"
+                    className="checkbox checkbox-sm checkbox-primary"
                     checked={Boolean(splitRequest.options[option])}
                     onChange={(event) => setSplitRequest((current) => {
                       if (!current) return current

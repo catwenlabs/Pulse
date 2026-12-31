@@ -8,10 +8,10 @@ export function Toaster(props: ToasterProps) {
       richColors
       toastOptions={{
         classNames: {
-          toast: 'font-sans',
+          toast: 'font-sans rounded-box border-base-300 bg-base-100 text-base-content shadow-lg',
           title: 'text-sm font-semibold',
-          description: 'text-sm text-muted-foreground',
-          closeButton: 'border-border bg-background text-muted-foreground hover:text-foreground',
+          description: 'text-sm text-base-content/70',
+          closeButton: 'border-base-300 bg-base-100 text-base-content/70 hover:text-base-content',
         },
       }}
       {...props}

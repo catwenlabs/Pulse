@@ -592,7 +592,7 @@ function ReaderBody({
               type="button"
               aria-label="关闭目录"
               title="关闭目录"
-              className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted-foreground transition-colors hover:bg-base-200 hover:text-foreground"
               onClick={() => updateSidebarOpen(false)}
             >
               <PanelLeftClose className="size-4" aria-hidden="true" />
@@ -607,7 +607,7 @@ function ReaderBody({
                     type="button"
                     aria-current={isCurrent ? 'location' : undefined}
                     className={`w-full cursor-pointer truncate rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
-                      isCurrent ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-accent'
+                      isCurrent ? 'bg-primary/10 font-medium text-primary' : 'hover:bg-base-200'
                     }`}
                     onClick={() => scrollToChapter(chapter.index)}
                   >
@@ -624,7 +624,7 @@ function ReaderBody({
             type="button"
             aria-label="打开目录"
             title="打开目录"
-            className="ml-3 flex w-max cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-accent hover:text-foreground"
+            className="ml-3 flex w-max cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card/90 px-2.5 py-1.5 text-xs text-muted-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-base-200 hover:text-foreground"
             onClick={() => updateSidebarOpen(true)}
           >
             <PanelLeftOpen className="size-4" aria-hidden="true" />

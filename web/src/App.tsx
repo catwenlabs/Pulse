@@ -4,6 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import {
   BookOpen,
   Bookmark,
+  Check,
   CheckCheck,
   ChevronDown,
   Clock3,
@@ -15,6 +16,7 @@ import {
   Monitor,
   Moon,
   MoreHorizontal,
+  Palette,
   Plus,
   RefreshCw,
   Rss,
@@ -50,7 +52,7 @@ import { Select } from './components/ui/select'
 import { Textarea } from './components/ui/textarea'
 import { Toaster } from './components/ui/sonner'
 import { compactTime, HighlightText, scrollWithin } from './lib/readerFormat'
-import { themeLabel, useTheme, type ThemePreference } from './lib/theme'
+import { DAISY_THEMES, themeLabel, useTheme, type ThemePreference } from './lib/theme'
 import { cn } from './lib/utils'
 import { createQueryClient, queryKeys } from './query'
 import { useLibraryRealtime, type LibraryRealtimeSignal, type RealtimeConnectionState } from './realtime'
@@ -134,28 +136,157 @@ function ThemeIcon({ preference, className }: { preference: ThemePreference; cla
   return <Monitor className={className} aria-hidden="true" />
 }
 
+function DaisyThemePicker({
+  activeThemeName,
+  onSelect,
+  triggerClassName,
+  menuClassName,
+  iconClassName,
+  title,
+  wrapTrigger,
+}: {
+  activeThemeName?: string
+  onSelect: (themeID: string | null) => void
+  triggerClassName: string
+  menuClassName: string
+  iconClassName: string
+  title?: string
+  wrapTrigger?: (trigger: ReactNode) => ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (containerRef.current && event.target instanceof Node && !containerRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const trigger = (
+    <button
+      type="button"
+      className={triggerClassName}
+      aria-label="选择 daisyUI 主题"
+      title={title}
+      onClick={() => setOpen((current) => !current)}
+    >
+      <Palette className={iconClassName} aria-hidden="true" />
+    </button>
+  )
+
+  return (
+    <div ref={containerRef} className="relative">
+      {wrapTrigger ? wrapTrigger(trigger) : trigger}
+      {open && (
+        <ul
+          className={cn(
+            'menu absolute z-50 max-h-[min(70vh,28rem)] w-56 flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-1.5 text-base-content shadow-2xl',
+            menuClassName,
+          )}
+        >
+          <li className="menu-title px-3 py-1 text-[11px] uppercase tracking-wider">
+            daisyUI 主题（{DAISY_THEMES.length}）
+          </li>
+          {DAISY_THEMES.map((option) => {
+            const selected = activeThemeName === option.id
+            return (
+              <li key={option.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(option.id)
+                    setOpen(false)
+                  }}
+                  className={cn('justify-between gap-2', selected && 'menu-active')}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      data-theme={option.id}
+                      className="grid shrink-0 grid-cols-2 gap-0.5 rounded-md bg-base-100 p-1 shadow-xs ring-1 ring-base-content/15"
+                      aria-hidden="true"
+                    >
+                      <span className="size-1.5 rounded-full bg-base-content" />
+                      <span className="size-1.5 rounded-full bg-primary" />
+                      <span className="size-1.5 rounded-full bg-secondary" />
+                      <span className="size-1.5 rounded-full bg-accent" />
+                    </span>
+                    <span className="truncate font-medium">{option.label}</span>
+                  </span>
+                  {selected && <Check className="size-4 shrink-0 text-primary" aria-hidden="true" />}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 function ThemeToggleButton({
   preference,
+  daisyTheme,
+  activeThemeName,
   onCycle,
+  onSelectDaisyTheme,
   className,
 }: {
   preference: ThemePreference
+  daisyTheme?: string | null
+  activeThemeName?: string
   onCycle: () => void
+  onSelectDaisyTheme?: (themeID: string | null) => void
   className?: string
 }) {
+  if (!onSelectDaisyTheme) {
+    return (
+      <Button
+        unstyled
+        className={cn(
+          'btn btn-ghost btn-square btn-sm size-10 shrink-0 text-base-content/70 hover:text-base-content',
+          className,
+        )}
+        aria-label={`切换主题（当前：${themeLabel(preference, daisyTheme)}）`}
+        title={`外观：${themeLabel(preference, daisyTheme)}（点击切换）`}
+        onClick={onCycle}
+      >
+        <ThemeIcon preference={preference} className="size-[18px]" />
+      </Button>
+    )
+  }
+
   return (
-    <Button
-      unstyled
-      className={cn(
-        'grid size-10 shrink-0 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent focus-visible:outline-none',
-        className,
-      )}
-      aria-label={`切换主题（当前：${themeLabel(preference)}）`}
-      title={`外观：${themeLabel(preference)}（点击切换）`}
-      onClick={onCycle}
-    >
-      <ThemeIcon preference={preference} className="size-[18px]" />
-    </Button>
+    <div className={cn('flex shrink-0 items-center gap-0.5', className)}>
+      <DaisyThemePicker
+        activeThemeName={activeThemeName}
+        onSelect={onSelectDaisyTheme}
+        triggerClassName="btn btn-ghost btn-square btn-sm size-10 shrink-0 text-base-content/70 hover:text-base-content"
+        menuClassName="right-0 top-full mt-1"
+        iconClassName="size-[18px]"
+        title={`主题：${activeThemeName ?? themeLabel(preference, daisyTheme)}`}
+      />
+      <Button
+        unstyled
+        className="btn btn-ghost btn-square btn-sm size-10 shrink-0 text-base-content/70 hover:text-base-content"
+        aria-label={`切换主题（当前：${themeLabel(preference, daisyTheme)}）`}
+        title={`外观：${themeLabel(preference, daisyTheme)}（点击切换）`}
+        onClick={onCycle}
+      >
+        <ThemeIcon preference={preference} className="size-[18px]" />
+      </Button>
+    </div>
   )
 }
 
@@ -250,7 +381,7 @@ function StreamShell({
         {mobile && (
           <Button
             unstyled
-            className="grid size-10 cursor-pointer content-center place-items-center rounded-lg border-0 bg-transparent px-[9px] text-foreground hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+            className="btn btn-ghost btn-square btn-sm size-10 text-base-content"
             ref={mobileMenuButtonRef}
             aria-label="打开导航"
             aria-controls="mobile-navigation"
@@ -265,7 +396,7 @@ function StreamShell({
           mobile ? 'max-md:min-w-0' : 'max-md:hidden',
         )}>
           <h1 className="m-0 truncate text-lg font-[650] leading-[1.1] max-md:text-[15px]">{title}</h1>
-          {!mobile && count && <span className="flex-none text-xs text-muted-foreground">{count}</span>}
+          {!mobile && count && <span className="badge badge-ghost badge-sm flex-none font-medium text-base-content/70">{count}</span>}
         </div>
         <div className={cn(
           'flex w-[min(680px,68%)] items-center justify-end gap-2.5',
@@ -329,7 +460,7 @@ function NavigationDropIndicator({ active }: { active: boolean }) {
 function UnreadBadge({ count, className }: { count: number; className?: string }) {
   if (!count) return null
   return (
-    <span className={cn('shrink-0 text-xs font-semibold tabular-nums text-muted-foreground', className)}>
+    <span className={cn('badge badge-ghost badge-xs shrink-0 font-semibold tabular-nums text-base-content/70', className)}>
       {count}
     </span>
   )
@@ -1086,10 +1217,10 @@ export function AppContent({
             <div className="flex min-h-9 items-center gap-2.5 px-1 text-xs text-muted-foreground" role="status">
               <span
                 className={cn(
-                  'size-2 shrink-0 rounded-full',
-                  serviceConnected === null && 'animate-pulse bg-muted-foreground/40',
-                  serviceConnected === true && 'bg-success shadow-[0_0_0_3px_rgba(93,148,108,.13)]',
-                  serviceConnected === false && 'bg-destructive shadow-[0_0_0_3px_hsl(var(--destructive)/.12)]',
+                  'status status-sm shrink-0',
+                  serviceConnected === null && 'animate-pulse',
+                  serviceConnected === true && 'status-success',
+                  serviceConnected === false && 'status-error',
                 )}
                 aria-hidden="true"
               />
@@ -1121,8 +1252,16 @@ export function AppContent({
               <IconNavTooltip label="阅读笔记">
                 <Link className={iconNavItemClass(activeView === 'notes')} to="/notes" aria-label="阅读笔记" onClick={() => closeMobileNavigation()}><NavIcon name="quote" /></Link>
               </IconNavTooltip>
-              <IconNavTooltip label={`外观：${themeLabel(theme.preference)}`}>
-                <Button unstyled className={iconNavItemClass(false)} aria-label={`切换主题（当前：${themeLabel(theme.preference)}）`} onClick={theme.cycleTheme}>
+              <DaisyThemePicker
+                activeThemeName={theme.activeThemeName}
+                onSelect={theme.setDaisyTheme}
+                triggerClassName={iconNavItemClass(false)}
+                menuClassName="bottom-0 left-full ml-2"
+                iconClassName="size-4 shrink-0"
+                wrapTrigger={(trigger) => <IconNavTooltip label={`主题：${theme.activeThemeName}`}>{trigger}</IconNavTooltip>}
+              />
+              <IconNavTooltip label={`外观：${themeLabel(theme.preference, theme.daisyTheme)}`}>
+                <Button unstyled className={iconNavItemClass(false)} aria-label={`切换主题（当前：${themeLabel(theme.preference, theme.daisyTheme)}）`} onClick={theme.cycleTheme}>
                   <ThemeIcon preference={theme.preference} className="size-4 shrink-0" />
                 </Button>
               </IconNavTooltip>
@@ -1138,10 +1277,10 @@ export function AppContent({
               >
                 <span
                   className={cn(
-                    'size-2 rounded-full',
-                    serviceConnected === null && 'animate-pulse bg-muted-foreground/40',
-                    serviceConnected === true && 'bg-success shadow-[0_0_0_3px_rgba(93,148,108,.13)]',
-                      serviceConnected === false && 'bg-destructive shadow-[0_0_0_3px_hsl(var(--destructive)/.12)]',
+                    'status status-sm',
+                    serviceConnected === null && 'animate-pulse',
+                    serviceConnected === true && 'status-success',
+                    serviceConnected === false && 'status-error',
                   )}
                   aria-hidden="true"
                 />
@@ -1178,7 +1317,7 @@ export function AppContent({
             )}
           >
             <Button unstyled
-              className="grid size-10 cursor-pointer content-center place-items-center rounded-lg border-0 bg-transparent px-[9px] text-foreground hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+              className="btn btn-ghost btn-square btn-sm size-10 text-base-content"
               ref={mobileMenuButtonRef}
               aria-label="打开导航"
               aria-controls="mobile-navigation"
@@ -1188,17 +1327,23 @@ export function AppContent({
               <Menu className="size-5" aria-hidden="true" />
             </Button>
             <h1 className="m-0 truncate text-[15px] font-[650] leading-[1.1] text-foreground">{mobileTitle}</h1>
-            <ThemeToggleButton preference={theme.preference} onCycle={theme.cycleTheme} />
+            <ThemeToggleButton
+              preference={theme.preference}
+              daisyTheme={theme.daisyTheme}
+              activeThemeName={theme.activeThemeName}
+              onCycle={theme.cycleTheme}
+              onSelectDaisyTheme={theme.setDaisyTheme}
+            />
           </header>
         )}
         {isMobile && isToolsView && (
           <nav className="mx-auto mb-5 flex w-full max-w-[1280px] flex-wrap items-center gap-2 max-md:mb-4 max-md:px-4 max-md:pt-4 md:hidden" aria-label="工具导航">
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'ai-model' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'ai-model' ? 'page' : undefined} onClick={() => navigateToTool('ai-model')}>AI 模型配置</Button>
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'ai-profiles' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'ai-profiles' ? 'page' : undefined} onClick={() => navigateToTool('ai-profiles')}>摘要模板设置</Button>
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'ai-conversations' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'ai-conversations' ? 'page' : undefined} onClick={() => navigateToTool('ai-conversations')}>AI 对话</Button>
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'sources' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'sources' ? 'page' : undefined} onClick={() => navigateToTool('sources')}>管理信息源</Button>
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'settings' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'settings' ? 'page' : undefined} onClick={() => navigateToTool('settings')}>划词工具设置</Button>
-            <Button unstyled className={cn('min-h-9 rounded-full px-3.5 text-xs font-medium', activeTool === 'bookmarklet' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent')} aria-current={activeTool === 'bookmarklet' ? 'page' : undefined} onClick={() => navigateToTool('bookmarklet')}>安装保存书签</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'ai-model' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'ai-model' ? 'page' : undefined} onClick={() => navigateToTool('ai-model')}>AI 模型配置</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'ai-profiles' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'ai-profiles' ? 'page' : undefined} onClick={() => navigateToTool('ai-profiles')}>摘要模板设置</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'ai-conversations' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'ai-conversations' ? 'page' : undefined} onClick={() => navigateToTool('ai-conversations')}>AI 对话</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'sources' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'sources' ? 'page' : undefined} onClick={() => navigateToTool('sources')}>管理信息源</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'settings' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'settings' ? 'page' : undefined} onClick={() => navigateToTool('settings')}>划词工具设置</Button>
+            <Button unstyled className={cn('btn btn-sm rounded-full text-xs font-medium', activeTool === 'bookmarklet' ? 'btn-primary' : 'btn-ghost bg-base-200 text-base-content/75')} aria-current={activeTool === 'bookmarklet' ? 'page' : undefined} onClick={() => navigateToTool('bookmarklet')}>安装保存书签</Button>
           </nav>
         )}
         {activeView === 'sources' || (activeView === 'tools' && tool === 'sources') ? (
@@ -1217,25 +1362,25 @@ export function AppContent({
           </div>
         </header>
 
-        <section className="mx-auto w-full max-w-[1280px] overflow-hidden rounded-xl border bg-card shadow-sm max-md:mb-6 max-md:w-[calc(100%-2rem)]" aria-labelledby="source-heading">
-          <div className="flex items-center justify-between border-b bg-muted/20 px-5 py-4">
+        <section className="card mx-auto w-full max-w-[1280px] overflow-hidden border border-base-300 bg-base-100 shadow-sm max-md:mb-6 max-md:w-[calc(100%-2rem)]" aria-labelledby="source-heading">
+          <div className="flex items-center justify-between border-b border-base-300 bg-base-200/50 px-5 py-4">
             <div>
-              <h2 className="m-0 text-base font-semibold text-foreground" id="source-heading">全部信息源</h2>
-              <span className="mt-1 block text-xs text-muted-foreground">{sources.length} 个来源</span>
+              <h2 className="m-0 text-base font-semibold text-base-content" id="source-heading">全部信息源</h2>
+              <span className="mt-1 block text-xs text-base-content/60">{sources.length} 个来源</span>
             </div>
             <Button variant="ghost" size="icon" aria-label="重新载入" onClick={() => void load()}><RefreshCw className="size-4" aria-hidden="true" /></Button>
           </div>
 
-          {loading && <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-muted-foreground">正在同步信息源…</div>}
+          {loading && <div className="grid min-h-[250px] place-items-center gap-2 text-center text-[13px] text-base-content/60"><span className="loading loading-spinner loading-md text-primary" aria-hidden="true" /><span>正在同步信息源…</span></div>}
           {!loading && loadError && (
-            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-destructive">
+            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-error">
               <strong>暂时无法加载</strong>
               <span>{loadError}</span>
-              <Button unstyled className="cursor-pointer border-0 bg-transparent text-primary-hover underline" onClick={() => void load()}>重试</Button>
+              <Button variant="ghost" size="sm" className="text-primary underline" onClick={() => void load()}>重试</Button>
             </div>
           )}
           {!loading && !loadError && sources.length === 0 && (
-            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-muted-foreground">
+            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-base-content/60">
               <strong>还没有信息源</strong>
               <span>添加一个 RSS Feed，开始构建你的阅读中枢。</span>
             </div>
@@ -1243,17 +1388,21 @@ export function AppContent({
           {!loading && !loadError && sources.length > 0 && (
             <div>
               {sources.map((source) => (
-                <article className="grid min-h-[88px] grid-cols-[42px_minmax(180px,1fr)_110px_minmax(180px,240px)_auto] items-center gap-4 border-b px-5 py-4 last:border-b-0 hover:bg-muted/25 max-lg:grid-cols-[42px_minmax(180px,1fr)_110px_auto] max-md:grid-cols-[40px_minmax(0,1fr)] max-md:gap-x-3 max-md:px-4" key={source.id}>
-                  <div className="grid size-10 place-items-center rounded-lg bg-primary/10 font-serif text-lg font-semibold text-primary" aria-hidden="true">{source.name.slice(0, 1).toUpperCase()}</div>
+                <article className="grid min-h-[88px] grid-cols-[42px_minmax(180px,1fr)_110px_minmax(180px,240px)_auto] items-center gap-4 border-b border-base-300 px-5 py-4 last:border-b-0 hover:bg-base-200/40 max-lg:grid-cols-[42px_minmax(180px,1fr)_110px_auto] max-md:grid-cols-[40px_minmax(0,1fr)] max-md:gap-x-3 max-md:px-4" key={source.id}>
+                  <div className="avatar avatar-placeholder" aria-hidden="true">
+                    <div className="w-10 rounded-xl bg-primary/15 font-serif text-lg font-semibold text-primary">
+                      <span>{source.name.slice(0, 1).toUpperCase()}</span>
+                    </div>
+                  </div>
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-2">
-                      <h3 className="m-0 truncate text-sm font-semibold text-foreground">{source.name}</h3>
-                      <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{source.kind}</span>
+                      <h3 className="m-0 truncate text-sm font-semibold text-base-content">{source.name}</h3>
+                      <span className="badge badge-soft badge-xs shrink-0 uppercase tracking-wide">{source.kind}</span>
                     </div>
-                    <p className="mb-0 mt-1 truncate text-xs text-muted-foreground" title={source.locator}>{source.locator}</p>
+                    <p className="mb-0 mt-1 truncate text-xs text-base-content/60" title={source.locator}>{source.locator}</p>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground max-md:col-start-2 max-md:row-start-2">
-                    <span className={cn('size-2 rounded-full bg-muted-foreground/40', source.enabled && 'bg-emerald-500')} />
+                  <div className="flex items-center gap-2 text-xs text-base-content/70 max-md:col-start-2 max-md:row-start-2">
+                    <span className={cn('status status-sm', source.enabled && 'status-success')} />
                     {source.enabled ? '已启用' : '已暂停'}
                   </div>
                   {health[source.id] && (
@@ -1381,7 +1530,15 @@ export function AppContent({
             realtimeSignal={signal}
             realtimeConnectionState={connectionState}
             scrollToTopToken={readerScrollToken}
-            themeToggle={<ThemeToggleButton preference={theme.preference} onCycle={theme.cycleTheme} />}
+            themeToggle={
+              <ThemeToggleButton
+                preference={theme.preference}
+                daisyTheme={theme.daisyTheme}
+                activeThemeName={theme.activeThemeName}
+                onCycle={theme.cycleTheme}
+                onSelectDaisyTheme={theme.setDaisyTheme}
+              />
+            }
           />
         )}
       </main>
@@ -1813,7 +1970,7 @@ function EditSourceDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        <DialogClose className="absolute right-4 top-4 grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="关闭">
+        <DialogClose className="btn btn-ghost btn-square btn-xs absolute right-4 top-4 text-base-content/70 hover:text-base-content" aria-label="关闭">
           <X className="size-4" aria-hidden="true" />
         </DialogClose>
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">EDIT SOURCE</p>
@@ -2408,7 +2565,7 @@ function Reader({
                 </div>
                 <Button
                   unstyled
-                  className="grid size-9 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="btn btn-ghost btn-square btn-sm size-9 text-base-content/70 hover:text-base-content"
                   aria-label="关闭搜索"
                   onClick={() => setMobileSearchOpen(false)}
                 >
@@ -2418,7 +2575,7 @@ function Reader({
             ) : (
               <Button
                 unstyled
-                className="grid size-9 cursor-pointer place-items-center rounded-md border-0 bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="btn btn-ghost btn-square btn-sm size-9 text-base-content/70 hover:text-base-content"
                 aria-label="打开搜索"
                 onClick={() => setMobileSearchOpen(true)}
               >
@@ -2440,7 +2597,7 @@ function Reader({
       </>}
       banners={<>
         {pendingNewCount > 0 && (
-          <div className="border-b bg-amber-50 px-4 py-2 text-sm text-amber-950" role="status" aria-live="polite">
+          <div className="alert alert-warning alert-soft rounded-none border-x-0 border-t-0 border-b border-base-300 px-4 py-2 text-sm" role="status" aria-live="polite">
             <Button
               unstyled
               className="w-full cursor-pointer text-left font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -2633,7 +2790,7 @@ function CreateSourceDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
-        <DialogClose className="absolute right-4 top-4 grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="关闭"><X className="size-4" aria-hidden="true" /></DialogClose>
+        <DialogClose className="btn btn-ghost btn-square btn-xs absolute right-4 top-4 text-base-content/70 hover:text-base-content" aria-label="关闭"><X className="size-4" aria-hidden="true" /></DialogClose>
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">NEW SOURCE</p>
         <DialogTitle>添加信息源</DialogTitle>
         {mode === 'single' && (
@@ -2833,7 +2990,7 @@ function CreateSourceDialog({
                 <span>发现 {preview.candidates.length} 条预览内容</span>
               </div>
               {kind === 'html' && (
-                <div className="bg-accent px-3 py-[7px] text-[9px] font-bold tracking-[.08em] text-muted-foreground">
+                <div className="bg-base-200 px-3 py-[7px] text-[9px] font-bold tracking-[.08em] text-base-content/70">
                   选择器提取预览
                 </div>
               )}

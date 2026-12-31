@@ -4,19 +4,19 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react'
 import { cn } from '../../lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-transparent px-4 text-sm font-semibold leading-5 transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+  'btn font-semibold',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover',
-        secondary: 'border-border bg-card text-foreground shadow-sm hover:bg-muted',
-        destructive: 'bg-destructive text-white shadow-sm hover:bg-destructive/90',
-        ghost: 'bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+        default: 'btn-primary',
+        secondary: 'btn-outline border-base-300 bg-base-100 text-base-content hover:bg-base-200 hover:border-base-300',
+        destructive: 'btn-error',
+        ghost: 'btn-ghost text-base-content/75 hover:text-base-content',
       },
       size: {
-        default: 'h-10 px-4',
-        icon: 'size-10 p-0',
-        sm: 'h-9 min-h-9 rounded-lg px-3 text-sm',
+        default: 'btn-md',
+        icon: 'btn-square btn-md',
+        sm: 'btn-sm',
       },
     },
     defaultVariants: {

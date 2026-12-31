@@ -3,20 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Pulse</title>
     <script>
       (function () {
         try {
+          var darkThemes = {
+            dark: 1, synthwave: 1, halloween: 1, forest: 1, aqua: 1,
+            black: 1, luxury: 1, dracula: 1, business: 1, night: 1,
+            coffee: 1, dim: 1, sunset: 1, abyss: 1
+          };
           var pref = localStorage.getItem('pulse.theme') || 'system';
-          var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var daisyTheme = localStorage.getItem('pulse.daisyTheme');
+          var isDark = daisyTheme
+            ? Boolean(darkThemes[daisyTheme])
+            : pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var themeName = daisyTheme || (isDark ? 'dark' : 'light');
           var root = document.documentElement;
           root.classList.toggle('dark', isDark);
-          root.dataset.theme = pref;
+          root.dataset.theme = themeName;
+          root.dataset.themePreference = pref;
           root.style.colorScheme = isDark ? 'dark' : 'light';
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+          if (meta) meta.setAttribute('content', isDark ? '#1d232a' : '#ffffff');
         } catch (e) {}
       })();
     </script>

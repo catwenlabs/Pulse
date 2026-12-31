@@ -18,6 +18,14 @@ createRoot(document.getElementById('root')!, {
   </StrictMode>,
 )
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  void navigator.serviceWorker.register('/service-worker.js')
+if ('serviceWorker' in navigator) {
+  if (import.meta.env.PROD) {
+    void navigator.serviceWorker.register('/service-worker.js')
+  } else {
+    void navigator.serviceWorker.getRegistrations().then((registrations) => {
+      for (const registration of registrations) {
+        void registration.unregister()
+      }
+    })
+  }
 }

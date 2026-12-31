@@ -158,7 +158,7 @@ export function HighlightPopover({
         transform: showAbove ? 'translate(-50%, -100%)' : 'translate(-50%, 0)',
         width: `${maxWidth}px`,
       }}
-      className="fixed z-40 rounded-xl border border-border bg-popover p-3 text-popover-foreground shadow-lg"
+      className="fixed z-40 rounded-box border border-base-300 bg-base-100 p-3 text-base-content shadow-xl"
     >
       {editing ? (
         <div className="space-y-2">
@@ -169,16 +169,16 @@ export function HighlightPopover({
             autoFocus
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            className="w-full resize-none rounded-md border border-input bg-background px-2.5 py-2 text-sm"
+            className="textarea textarea-sm w-full resize-none bg-base-100 text-sm"
           />
           {error !== '' && (
-            <p role="alert" className="text-xs text-destructive">{error}</p>
+            <p role="alert" className="text-xs text-error">{error}</p>
           )}
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               disabled={saving}
-              className="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+              className="btn btn-ghost btn-xs"
               onClick={() => {
                 setEditing(false)
                 setDraft(note.note ?? '')
@@ -190,7 +190,7 @@ export function HighlightPopover({
             <button
               type="button"
               disabled={saving}
-              className="rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50"
+              className="btn btn-primary btn-xs"
               onClick={() => void handleSave()}
             >
               {saving ? '保存中…' : '保存'}
@@ -205,7 +205,7 @@ export function HighlightPopover({
             </p>
           )}
           {error !== '' && (
-            <p role="alert" className="text-xs text-destructive">{error}</p>
+            <p role="alert" className="text-xs text-error">{error}</p>
           )}
           <div className="flex items-center gap-1.5" role="group" aria-label="高亮颜色">
             {HIGHLIGHT_COLORS.map((option) => (
@@ -216,7 +216,7 @@ export function HighlightPopover({
                 aria-pressed={activeColor === option.id}
                 disabled={saving}
                 className={`size-5 cursor-pointer rounded-full border transition-transform ${
-                  activeColor === option.id ? 'scale-110 border-foreground ring-1 ring-foreground/40' : 'border-black/20 hover:scale-105'
+                  activeColor === option.id ? 'scale-110 border-base-content ring-1 ring-base-content/40' : 'border-black/20 hover:scale-105'
                 }`}
                 style={{ backgroundColor: option.swatch }}
                 onClick={() => void handleChangeColor(option.id)}
@@ -227,7 +227,7 @@ export function HighlightPopover({
             <button
               type="button"
               disabled={saving}
-              className="rounded-md bg-primary/10 px-2.5 py-1.5 text-xs font-medium text-primary hover:bg-primary/20"
+              className="btn btn-primary btn-soft btn-xs"
               onClick={() => {
                 setDraft(note.note ?? '')
                 setEditing(true)
@@ -238,7 +238,7 @@ export function HighlightPopover({
             <button
               type="button"
               disabled={saving}
-              className="rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="btn btn-outline btn-xs border-base-300"
               onClick={() => void handleCopy()}
             >
               {copied ? '已复制' : '复制'}
@@ -246,7 +246,7 @@ export function HighlightPopover({
             <button
               type="button"
               disabled={saving}
-              className="ml-auto rounded-md px-2.5 py-1.5 text-xs text-destructive hover:bg-destructive/10"
+              className="btn btn-ghost btn-xs ml-auto text-error hover:bg-error/10"
               onClick={() => void handleRemove()}
             >
               取消划线

@@ -304,7 +304,7 @@ export function OPDSImportDialog({ onClose, onImported }: OPDSImportDialogProps)
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      className="rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-accent"
+                      className="rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-base-200"
                       onClick={goRoot}
                     >
                       根目录
@@ -312,7 +312,7 @@ export function OPDSImportDialog({ onClose, onImported }: OPDSImportDialogProps)
                     {history.length > 0 && (
                       <button
                         type="button"
-                        className="rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-accent"
+                        className="rounded-md border border-border px-2.5 py-1.5 text-xs hover:bg-base-200"
                         onClick={goBack}
                       >
                         返回上一级
@@ -328,7 +328,7 @@ export function OPDSImportDialog({ onClose, onImported }: OPDSImportDialogProps)
                       />
                       <button
                         type="submit"
-                        className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-accent"
+                        className="rounded-md border border-border px-3 py-1.5 text-xs font-medium hover:bg-base-200"
                       >
                         搜索
                       </button>
@@ -361,7 +361,7 @@ export function OPDSImportDialog({ onClose, onImported }: OPDSImportDialogProps)
                             <li key={sub.url}>
                               <button
                                 type="button"
-                                className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-accent/50"
+                                className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-base-200/50"
                                 onClick={() => navigateTo(sub.url, true)}
                               >
                                 <span className="min-w-0 flex-1">

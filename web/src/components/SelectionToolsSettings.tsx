@@ -277,7 +277,7 @@ function ToolEditorDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && !saving && onClose()}>
       <DialogContent className="w-[min(560px,100%)]">
-        <DialogClose className="absolute right-4 top-4 grid size-8 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="关闭">
+        <DialogClose className="btn btn-ghost btn-square btn-xs absolute right-4 top-4 text-base-content/70 hover:text-base-content" aria-label="关闭">
           <X className="size-4" aria-hidden="true" />
         </DialogClose>
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">

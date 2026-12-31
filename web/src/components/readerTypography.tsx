@@ -147,7 +147,7 @@ const optionButtonClass = (selected: boolean): string =>
   `cursor-pointer rounded-md border px-2.5 py-1 text-xs transition-colors ${
     selected
       ? 'border-primary/60 bg-primary/5 font-medium text-primary-hover'
-      : 'border-border bg-transparent text-muted-foreground hover:bg-accent'
+      : 'border-border bg-transparent text-muted-foreground hover:bg-base-200'
   }`
 
 function OptionRow({ label, children }: { label: string; children: ReactNode }) {
@@ -187,7 +187,7 @@ export function ReaderTypographyPanel({ controls }: { controls: ReaderTypography
           <button
             type="button"
             aria-label="减小字号"
-            className="cursor-pointer rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-base-200 disabled:cursor-not-allowed disabled:opacity-40"
             disabled={typography.fontSize <= FONT_SIZE_MIN}
             onClick={() => update({ fontSize: Math.max(FONT_SIZE_MIN, typography.fontSize - 1) })}
           >
@@ -197,7 +197,7 @@ export function ReaderTypographyPanel({ controls }: { controls: ReaderTypography
           <button
             type="button"
             aria-label="增大字号"
-            className="cursor-pointer rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+            className="cursor-pointer rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-base-200 disabled:cursor-not-allowed disabled:opacity-40"
             disabled={typography.fontSize >= FONT_SIZE_MAX}
             onClick={() => update({ fontSize: Math.min(FONT_SIZE_MAX, typography.fontSize + 1) })}
           >

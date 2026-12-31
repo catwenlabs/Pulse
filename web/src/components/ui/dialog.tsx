@@ -15,12 +15,12 @@ export function DialogContent({
 }: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4 backdrop-blur-sm data-[state=closed]:animate-out data-[state=open]:animate-in">
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 grid place-items-center bg-neutral/60 p-4 backdrop-blur-sm data-[state=closed]:animate-out data-[state=open]:animate-in">
         <DialogPrimitive.Content
           className={cn(
-            'relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-2xl border bg-card p-7 text-base leading-6 text-foreground shadow-xl outline-none max-md:p-5',
+            'modal-box relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto border border-base-300 bg-base-100 p-7 text-base leading-6 text-base-content shadow-2xl outline-none max-md:p-5',
             '[&_form]:grid [&_form]:gap-5 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-semibold',
-            '[&_[role=alert]]:text-destructive [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:leading-tight',
+            '[&_[role=alert]]:text-error [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:leading-tight',
             className,
           )}
           {...props}
@@ -40,7 +40,7 @@ export function SheetContent({
   if (persistent) return children
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-20 bg-black/50 backdrop-blur-sm" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-20 bg-neutral/60 backdrop-blur-sm" />
       <DialogPrimitive.Content asChild {...props}>
         {children}
       </DialogPrimitive.Content>

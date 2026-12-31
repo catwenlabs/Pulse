@@ -25,7 +25,7 @@ export function PopoverContent({
         collisionPadding={collisionPadding}
         avoidCollisions={avoidCollisions}
         className={cn(
-          'z-50 max-h-[var(--radix-popover-content-available-height)] w-auto overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 text-foreground shadow-lg outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
+          'z-50 max-h-[var(--radix-popover-content-available-height)] w-auto overflow-y-auto overscroll-contain rounded-box border border-base-300 bg-base-100 p-3 text-base-content shadow-xl outline-none data-[state=closed]:animate-out data-[state=open]:animate-in',
           className,
         )}
         {...props}

@@ -127,7 +127,7 @@ export function StorySummaryCard({
           {onRegenerateProfile ? (
             <select
               aria-label="切换摘要模板"
-              className="h-7 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+              className="select select-xs w-auto bg-base-100 text-base-content"
               value={activeProfile}
               disabled={regenerating || isActiveStorySummary(summary)}
               onChange={(event) => onRegenerateProfile(event.target.value as SummaryProfileID)}
@@ -137,7 +137,7 @@ export function StorySummaryCard({
               ))}
             </select>
           ) : (
-            <span className="rounded-md border border-border bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+            <span className="badge badge-soft badge-sm text-base-content/70">
               {activeProfileLabel}
             </span>
           )}

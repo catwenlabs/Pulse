@@ -1,15 +1,98 @@
 @import "tailwindcss";
-@import "@catwenlabs/ui/tailwind-v4.css";
-@import "@catwenlabs/ui/components.css";
+@plugin "daisyui" {
+  themes: all;
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Pulse Design System — Powered by @catwenlabs/ui (Flowlish-Aligned Tokens)
+   Pulse Design System — Powered by daisyUI v5
    ============================================================================ */
+
+:root {
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+
+  /* Bridge legacy editorial & layout variables onto daisyUI semantic tokens */
+  --surface-canvas: var(--color-base-200);
+  --surface-card: var(--color-base-100);
+  --surface-popover: var(--color-base-100);
+  --surface-subtle: var(--color-base-200);
+  --surface-rail: var(--color-base-200);
+  --surface-panel: color-mix(in oklch, var(--color-base-200) 65%, var(--color-base-100));
+  --surface-accent: color-mix(in oklch, var(--color-primary) 12%, var(--color-base-100));
+  --surface-code: var(--color-base-200);
+
+  --ink-primary: var(--color-base-content);
+  --ink-body: color-mix(in oklch, var(--color-base-content) 86%, transparent);
+  --ink-secondary: color-mix(in oklch, var(--color-base-content) 64%, transparent);
+  --ink-tertiary: color-mix(in oklch, var(--color-base-content) 45%, transparent);
+  --ink-sidebar: color-mix(in oklch, var(--color-base-content) 76%, transparent);
+  --ink-code: var(--color-primary);
+
+  --brand-primary: var(--color-primary);
+  --brand-hover: color-mix(in oklch, var(--color-primary) 88%, var(--color-base-content));
+  --brand-foreground: var(--color-primary-content);
+  --accent-ink: var(--color-primary);
+  --status-success: var(--color-success);
+  --status-success-bg: color-mix(in oklch, var(--color-success) 14%, transparent);
+  --status-warning: var(--color-warning);
+  --status-warning-bg: color-mix(in oklch, var(--color-warning) 16%, transparent);
+  --status-danger: var(--color-error);
+  --status-danger-bg: color-mix(in oklch, var(--color-error) 14%, transparent);
+
+  --border-subtle: var(--color-base-300);
+  --border-input: color-mix(in oklch, var(--color-base-content) 20%, transparent);
+  --highlight-bg: color-mix(in oklch, var(--color-primary) 18%, transparent);
+  --new-content-bg: color-mix(in oklch, var(--color-primary) 16%, transparent);
+  --shadow-card: 0 2px 12px -2px color-mix(in oklch, var(--color-base-content) 8%, transparent),
+    0 1px 3px -1px color-mix(in oklch, var(--color-base-content) 5%, transparent);
+  --shadow-float: 0 12px 32px -10px color-mix(in oklch, var(--color-base-content) 22%, transparent);
+  --shadow-bar: 0 1px 0 var(--color-base-300);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+    Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC",
+    "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "New York", "Songti SC", "STSong", "Noto Serif CJK SC", ui-serif, Georgia, serif;
+}
 
 @theme inline {
   --breakpoint-md: 48rem;
+
+  --color-background: var(--surface-canvas);
+  --color-foreground: var(--ink-primary);
+  --color-card: var(--surface-card);
+  --color-card-foreground: var(--ink-primary);
+  --color-popover: var(--surface-popover);
+  --color-popover-foreground: var(--ink-primary);
+  --color-muted: var(--surface-subtle);
+  --color-muted-foreground: var(--ink-secondary);
+  --color-accent-foreground: var(--accent-ink);
+  --color-primary-hover: var(--brand-hover);
+  --color-primary-foreground: var(--brand-foreground);
+  --color-destructive: var(--status-danger);
+  --color-border: var(--border-subtle);
+  --color-input: var(--border-input);
+  --color-ring: var(--brand-primary);
+  --color-sidebar: var(--surface-rail);
+  --color-sidebar-foreground: var(--ink-sidebar);
+  --color-sidebar-accent: var(--surface-card);
+  --color-sidebar-accent-foreground: var(--accent-ink);
+  --color-panel: var(--surface-panel);
+
+  --shadow-soft: var(--shadow-card);
+  --shadow-float: var(--shadow-float);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, var(--safe-bottom));
+}
+
+.pt-safe {
+  padding-top: var(--safe-top);
 }
 
 @layer base {

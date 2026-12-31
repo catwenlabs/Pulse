@@ -55,11 +55,11 @@ export function NotesHubPage({ onOpenDocument }: { onOpenDocument: (id: string) 
             placeholder="搜索高亮、笔记或书名"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="min-w-56 rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="input input-sm min-w-56 bg-base-100"
           />
           <button
             type="button"
-            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            className="btn btn-primary btn-sm"
             disabled={importing}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -78,7 +78,7 @@ export function NotesHubPage({ onOpenDocument }: { onOpenDocument: (id: string) 
         </div>
       </header>
       {importMessage !== '' && (
-        <p className="mb-3 rounded-md border border-border bg-accent/40 px-3 py-2 text-sm">{importMessage}</p>
+        <p className="alert alert-info alert-soft mb-3 py-2 text-sm">{importMessage}</p>
       )}
       {notesQuery.isPending ? (
         <p className="text-sm text-muted-foreground">加载中…</p>
@@ -92,12 +92,12 @@ export function NotesHubPage({ onOpenDocument }: { onOpenDocument: (id: string) 
                 {group.title}
                 {group.author && <span className="text-sm font-normal text-muted-foreground">{group.author}</span>}
                 {group.unmatched && (
-                  <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                  <span className="badge badge-warning badge-soft badge-sm font-medium">
                     未匹配
                   </span>
                 )}
               </h2>
-              <ul className="divide-y divide-border rounded-lg border border-border">
+              <ul className="card divide-y divide-base-300 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
                 {group.notes.map((note) => (
                   <NoteRow
                     key={note.id}
@@ -221,7 +221,7 @@ function LinkDialog({ note, onClose, onLinked }: { note: DocumentNote; onClose: 
               <li key={document.id}>
                 <button
                   type="button"
-                  className="w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-accent disabled:opacity-50"
+                  className="w-full truncate rounded-md px-3 py-2 text-left text-sm hover:bg-base-200 disabled:opacity-50"
                   disabled={linking}
                   onClick={() => void link(document)}
                 >

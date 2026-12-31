@@ -65,18 +65,18 @@ export function DocumentsPage({ onOpenDocument }: { onOpenDocument: (id: string,
             placeholder="搜索书名、作者或章节内容"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="min-w-56 rounded-md border border-input bg-background px-3 py-2 text-sm"
+            className="input input-sm min-w-56 bg-base-100"
           />
           <button
             type="button"
-            className="rounded-md border border-border px-3 py-2 text-sm font-medium hover:bg-accent"
+            className="btn btn-outline btn-sm border-base-300 bg-base-100 hover:bg-base-200"
             onClick={() => setOpdsOpen(true)}
           >
             从 OPDS 导入
           </button>
           <button
             type="button"
-            className="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+            className="btn btn-primary btn-sm"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -95,16 +95,16 @@ export function DocumentsPage({ onOpenDocument }: { onOpenDocument: (id: string,
         </div>
       </header>
       {uploadError !== '' && (
-        <p className="mb-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p className="alert alert-error alert-soft mb-3 py-2 text-sm">
           {uploadError}
         </p>
       )}
       {documentsQuery.isPending ? (
-        <p className="text-sm text-muted-foreground">加载中…</p>
+        <p className="text-sm text-base-content/60">加载中…</p>
       ) : documents.length === 0 ? (
-        <p className="text-sm text-muted-foreground">还没有导入任何文档</p>
+        <p className="text-sm text-base-content/60">还没有导入任何文档</p>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="card divide-y divide-base-300 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
           {documents.map((doc) => (
             <DocumentRow key={doc.id} document={doc} onOpen={onOpenDocument} onDelete={() => void remove(doc)} />
           ))}
@@ -171,7 +171,7 @@ function DocumentRow({
       <div className="flex items-center">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-accent/50"
+          className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left hover:bg-base-200/60"
           onClick={() => onOpen(doc.id)}
         >
           <span className="min-w-0 flex-1">
@@ -198,7 +198,7 @@ function DocumentRow({
             type="button"
             aria-expanded={bookmarksOpen}
             aria-label={`查看 ${doc.title} 的书签`}
-            className="mr-2 inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="btn btn-outline btn-xs mr-2 shrink-0 gap-1 border-base-300 text-base-content/70 hover:bg-base-200 hover:text-base-content"
             onClick={() => setBookmarksOpen((open) => !open)}
           >
             <Bookmark className="size-3.5" />
@@ -244,7 +244,7 @@ function DocumentRow({
                   <li key={bookmark.id} className="flex items-center gap-2">
                     <button
                       type="button"
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-left text-xs hover:bg-base-200"
                       onClick={() => openBookmark(bookmark)}
                     >
                       <Bookmark className="size-3 shrink-0 text-primary" />

@@ -158,7 +158,7 @@ export function ReaderToolbar({
                       className={`w-full cursor-pointer truncate rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
                         isCurrent
                           ? 'bg-primary/10 font-medium text-primary'
-                          : 'text-card-foreground hover:bg-accent hover:text-primary-hover'
+                          : 'text-card-foreground hover:bg-base-200 hover:text-primary'
                       }`}
                       onClick={() => {
                         onJumpToChapter(chapter.index)
@@ -258,7 +258,7 @@ export function ReaderToolbar({
         aria-label="阅读工具"
         aria-expanded={open}
         tabIndex={visible ? 0 : -1}
-        className="grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-[0_8px_24px_rgba(32,29,23,.18)] transition-colors hover:bg-accent hover:text-primary-hover"
+        className="btn btn-circle border border-base-300 bg-base-100 text-base-content/75 shadow-lg hover:bg-base-200 hover:text-primary"
         onClick={() => onToolChange(open ? null : 'menu')}
       >
         <Settings2 className="size-5" />
@@ -272,7 +272,7 @@ function ReaderToolMenuItem({ label, onClick, children }: { label: string; onCli
     <button
       type="button"
       role="menuitem"
-      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-card-foreground transition-colors hover:bg-accent hover:text-primary-hover"
+      className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-card-foreground transition-colors hover:bg-base-200 hover:text-primary"
       onClick={onClick}
     >
       {children}
@@ -302,7 +302,7 @@ function ReaderSearchPanel({
         placeholder="搜索本书内容…"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="mb-3 w-full rounded-md border border-input bg-background px-2.5 py-1.5 text-sm"
+        className="input input-sm mb-3 w-full bg-base-100"
       />
       {query.trim() === '' ? (
         <p className="text-xs text-muted-foreground">输入关键词在全书章节中查找并跳转。</p>
@@ -316,7 +316,7 @@ function ReaderSearchPanel({
               <li key={`${item.chapterIndex}:${item.textOffset}:${idx}`}>
                 <button
                   type="button"
-                  className="w-full cursor-pointer rounded-md border border-transparent px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-accent"
+                  className="w-full cursor-pointer rounded-md border border-transparent px-2 py-1.5 text-left transition-colors hover:border-base-300 hover:bg-base-200"
                   onClick={() => onSelectMatch(item.chapterIndex, item.textOffset)}
                 >
                   <span className="block truncate text-[11px] font-medium text-muted-foreground">
@@ -343,7 +343,7 @@ function PanelHeader({ title, onBack }: { title: string; onBack: () => void }) {
       <button
         type="button"
         aria-label="返回"
-        className="cursor-pointer rounded-md border-0 bg-transparent p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-primary-hover"
+        className="btn btn-ghost btn-square btn-xs text-base-content/70 hover:text-primary"
         onClick={onBack}
       >
         <ChevronLeft className="size-4" />
@@ -437,23 +437,23 @@ function ReaderNoteEditor({ highlight, noteDraft, onNoteDraftChange, savingNote,
       </p>
       <textarea
         rows={4}
-        className="mb-2 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-sm"
+        className="textarea textarea-sm mb-2 w-full resize-y bg-base-100 text-sm"
         placeholder="这条划线想记录什么？"
         value={noteDraft}
         onChange={(event) => onNoteDraftChange(event.target.value)}
       />
-      {noteError !== '' && <p className="mb-2 text-sm text-destructive">{noteError}</p>}
+      {noteError !== '' && <p className="mb-2 text-sm text-error">{noteError}</p>}
       <div className="flex justify-end gap-2">
         <button
           type="button"
-          className="cursor-pointer rounded-md border border-border bg-transparent px-3 py-1.5 text-sm"
+          className="btn btn-outline btn-sm border-base-300"
           onClick={onCancel}
         >
           取消
         </button>
         <button
           type="button"
-          className="cursor-pointer rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="btn btn-primary btn-sm"
           disabled={savingNote}
           onClick={onSaveNote}
         >
@@ -510,11 +510,11 @@ function ReaderBookmarksPanel({
               handleAdd()
             }
           }}
-          className="min-w-0 flex-1 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm"
+          className="input input-sm min-w-0 flex-1 bg-base-100"
         />
         <button
           type="button"
-          className="shrink-0 cursor-pointer rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground disabled:opacity-50"
+          className="btn btn-primary btn-sm shrink-0"
           disabled={saving}
           onClick={handleAdd}
         >
@@ -534,7 +534,7 @@ function ReaderBookmarksPanel({
             const title = chapterTitle(bookmark.chapter_index)
             const displayLabel = bookmark.label?.trim() || title
             return (
-              <li key={bookmark.id} className="flex items-start gap-2 rounded-md px-1.5 py-1 hover:bg-accent/60">
+              <li key={bookmark.id} className="flex items-start gap-2 rounded-md px-1.5 py-1 hover:bg-base-200/70">
                 <button
                   type="button"
                   aria-label={`跳到书签 ${displayLabel}`}

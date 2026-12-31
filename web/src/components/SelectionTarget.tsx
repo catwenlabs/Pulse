@@ -215,7 +215,7 @@ function ToolbarButton({ onClick, children }: { onClick: () => void; children: R
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex min-h-9 items-center rounded-md px-2.5 text-sm font-medium text-popover-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="inline-flex min-h-9 items-center rounded-md px-2.5 text-sm font-medium text-popover-foreground hover:bg-base-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {children}
     </button>
@@ -244,7 +244,7 @@ function OverflowMenu({
               type="button"
               role="menuitem"
               onClick={() => onSelectTool(tool)}
-              className="block w-full rounded-md px-2.5 py-1.5 text-left text-sm text-popover-foreground hover:bg-accent"
+              className="block w-full rounded-md px-2.5 py-1.5 text-left text-sm text-popover-foreground hover:bg-base-200"
             >
               {tool.name}
             </button>
