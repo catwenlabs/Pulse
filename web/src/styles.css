@@ -1,124 +1,15 @@
 @import "tailwindcss";
+@import "@catwenlabs/ui/tailwind-v4.css";
+@import "@catwenlabs/ui/components.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
-   Pulse Design System — Warm Paper Editorial (Mobile-First, Light & Dark)
-   Three-layer token architecture:
-     1. Primitive / Surface / Ink CSS variables (:root & .dark)
-     2. Semantic Tailwind theme tokens (@theme inline)
-     3. Editorial & Component surfaces (@layer components)
+   Pulse Design System — Powered by @catwenlabs/ui (Flowlish-Aligned Tokens)
    ============================================================================ */
-
-:root {
-  color-scheme: light;
-
-  /* Surfaces */
-  --surface-canvas: #f4f1ea;
-  --surface-card: #fcfbf8;
-  --surface-popover: #ffffff;
-  --surface-subtle: #ece8df;
-  --surface-rail: #eae6dc;
-  --surface-panel: #f2efe7;
-  --surface-accent: #ebe6dc;
-  --surface-code: #f0ece3;
-
-  /* Ink */
-  --ink-primary: #23211c;
-  --ink-body: #35322c;
-  --ink-secondary: #646056;
-  --ink-tertiary: #8c877c;
-  --ink-sidebar: #4c4942;
-  --ink-code: #8f3b22;
-
-  /* Brand & Semantic */
-  --brand-primary: #c85630;
-  --brand-hover: #a9401f;
-  --brand-foreground: #ffffff;
-  --accent-ink: #a9401f;
-  --status-success: #3f7a53;
-  --status-warning: #b4690e;
-  --status-warning-bg: #f9eed9;
-  --status-danger: #b83b2a;
-
-  /* Borders & Elevation */
-  --border-subtle: #e3dfd6;
-  --border-input: #d5d0c5;
-  --highlight-bg: rgb(253 230 138 / 0.55);
-  --new-content-bg: rgb(254 243 199 / 0.85);
-  --shadow-card: 0 1px 2px rgb(35 33 28 / 0.04), 0 8px 24px rgb(35 33 28 / 0.04);
-  --shadow-bar: 0 1px 0 rgb(35 33 28 / 0.05);
-}
-
-.dark {
-  color-scheme: dark;
-
-  /* Surfaces — Warm Charcoal Editorial */
-  --surface-canvas: #171614;
-  --surface-card: #1f1e1b;
-  --surface-popover: #262420;
-  --surface-subtle: #2b2924;
-  --surface-rail: #141311;
-  --surface-panel: #1a1916;
-  --surface-accent: #2c2823;
-  --surface-code: #262420;
-
-  /* Ink */
-  --ink-primary: #ebe7df;
-  --ink-body: #d7d2c8;
-  --ink-secondary: #a19b8f;
-  --ink-tertiary: #7c766b;
-  --ink-sidebar: #b6b0a4;
-  --ink-code: #f08b67;
-
-  /* Brand & Semantic */
-  --brand-primary: #e0714a;
-  --brand-hover: #ec8561;
-  --brand-foreground: #171614;
-  --accent-ink: #f08b67;
-  --status-success: #5ba876;
-  --status-warning: #e09b3d;
-  --status-warning-bg: rgb(224 155 61 / 0.16);
-  --status-danger: #e06253;
-
-  /* Borders & Elevation */
-  --border-subtle: #2e2c27;
-  --border-input: #3d3a33;
-  --highlight-bg: rgb(217 167 45 / 0.28);
-  --new-content-bg: rgb(217 167 45 / 0.24);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.28), 0 10px 28px rgb(0 0 0 / 0.22);
-  --shadow-bar: 0 1px 0 rgb(0 0 0 / 0.35);
-}
 
 @theme inline {
   --breakpoint-md: 48rem;
-
-  --color-background: var(--surface-canvas);
-  --color-foreground: var(--ink-primary);
-  --color-card: var(--surface-card);
-  --color-card-foreground: var(--ink-primary);
-  --color-popover: var(--surface-popover);
-  --color-popover-foreground: var(--ink-primary);
-  --color-muted: var(--surface-subtle);
-  --color-muted-foreground: var(--ink-secondary);
-  --color-accent: var(--surface-accent);
-  --color-accent-foreground: var(--accent-ink);
-  --color-primary: var(--brand-primary);
-  --color-primary-hover: var(--brand-hover);
-  --color-primary-foreground: var(--brand-foreground);
-  --color-destructive: var(--status-danger);
-  --color-border: var(--border-subtle);
-  --color-input: var(--border-input);
-  --color-ring: var(--brand-primary);
-  --color-success: var(--status-success);
-  --color-sidebar: var(--surface-rail);
-  --color-sidebar-foreground: var(--ink-sidebar);
-  --color-sidebar-accent: var(--surface-card);
-  --color-sidebar-accent-foreground: var(--accent-ink);
-  --color-panel: var(--surface-panel);
-
-  --font-sans: "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "New York", "Songti SC", "STSong", "Noto Serif CJK SC", ui-serif, Georgia, serif;
 }
 
 @layer base {

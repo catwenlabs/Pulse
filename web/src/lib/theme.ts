@@ -4,8 +4,8 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'pulse.theme'
-const LIGHT_THEME_COLOR = '#f4f1ea'
-const DARK_THEME_COLOR = '#171614'
+const LIGHT_THEME_COLOR = '#f8fafc'
+const DARK_THEME_COLOR = '#020617'
 
 function isThemePreference(value: string | null): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark'
