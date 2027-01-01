@@ -23,6 +23,8 @@ describe('Dialog', () => {
     const dialog = screen.getByRole('dialog', { name: '确认操作' })
 
     expect(dialog).toBeInTheDocument()
+    expect(dialog).toHaveClass('rounded-box')
+    expect(dialog).not.toHaveClass('modal-box')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: '确认操作' })).not.toBeInTheDocument()
   })
