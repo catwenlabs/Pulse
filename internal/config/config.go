@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -25,6 +26,7 @@ type Config struct {
 	DatabaseURL              string
 	WebDir                   string
 	ImportRoots              []string
+	AllowCIDRs               []netip.Prefix
 	MasterKey                string
 	Roles                    []Role
 	EmbeddingProvider        string
@@ -86,6 +88,13 @@ func Load(lookup LookupEnv) (Config, error) {
 	}
 	if value, ok := lookup("PULSE_IMPORT_ROOTS"); ok && strings.TrimSpace(value) != "" {
 		cfg.ImportRoots = splitNonEmpty(value)
+	}
+	if value, ok := lookup("PULSE_ALLOW_CIDRS"); ok && strings.TrimSpace(value) != "" {
+		cidrs, err := parseCIDRs(value)
+		if err != nil {
+			return Config{}, err
+		}
+		cfg.AllowCIDRs = cidrs
 	}
 	if value, ok := lookup("PULSE_MASTER_KEY"); ok {
 		cfg.MasterKey = strings.TrimSpace(value)
@@ -260,6 +269,19 @@ func splitNonEmpty(value string) []string {
 		}
 	}
 	return result
+}
+
+func parseCIDRs(value string) ([]netip.Prefix, error) {
+	parts := splitNonEmpty(value)
+	prefixes := make([]netip.Prefix, 0, len(parts))
+	for _, part := range parts {
+		prefix, err := netip.ParsePrefix(part)
+		if err != nil {
+			return nil, fmt.Errorf("invalid PULSE_ALLOW_CIDRS: invalid CIDR %q", part)
+		}
+		prefixes = append(prefixes, prefix.Masked())
+	}
+	return prefixes, nil
 }
 
 func parseRoles(value string) ([]Role, error) {

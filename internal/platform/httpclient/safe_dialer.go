@@ -8,8 +8,10 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -19,8 +21,9 @@ type LookupFunc func(context.Context, string) ([]netip.Addr, error)
 type DialFunc func(context.Context, string, string) (net.Conn, error)
 
 type SafeDialer struct {
-	Lookup LookupFunc
-	Dial   DialFunc
+	Lookup          LookupFunc
+	Dial            DialFunc
+	AllowedPrefixes []netip.Prefix
 }
 
 func (dialer SafeDialer) DialContext(
@@ -42,7 +45,7 @@ func (dialer SafeDialer) DialContext(
 	}
 	for _, candidate := range addresses {
 		candidate = candidate.Unmap()
-		if !AllowedAddress(candidate) {
+		if !dialer.allows(candidate) {
 			continue
 		}
 		conn, dialErr := dialer.dial(ctx, network, net.JoinHostPort(candidate.String(), port))
@@ -109,8 +112,53 @@ func AllowedAddress(address netip.Addr) bool {
 	return true
 }
 
+func (dialer SafeDialer) allows(address netip.Addr) bool {
+	if AllowedAddress(address) {
+		return true
+	}
+	return matchesAllowedPrefix(address, dialer.AllowedPrefixes)
+}
+
+func matchesAllowedPrefix(address netip.Addr, prefixes []netip.Prefix) bool {
+	address = address.Unmap()
+	if !address.IsValid() || address.IsUnspecified() || address.IsMulticast() {
+		return false
+	}
+	for _, prefix := range prefixes {
+		if prefix.Contains(address) {
+			return true
+		}
+	}
+	return false
+}
+
+var defaultAllowedCIDRs atomic.Pointer[[]netip.Prefix]
+
+// SetDefaultAllowedCIDRs configures process-wide CIDR allowlist prefixes
+// (from PULSE_ALLOW_CIDRS) used by New and NewForAI.
+func SetDefaultAllowedCIDRs(prefixes []netip.Prefix) {
+	if len(prefixes) == 0 {
+		defaultAllowedCIDRs.Store(nil)
+		return
+	}
+	copied := slices.Clone(prefixes)
+	defaultAllowedCIDRs.Store(&copied)
+}
+
+// DefaultAllowedCIDRs returns a copy of the configured process-wide CIDR allowlist.
+func DefaultAllowedCIDRs() []netip.Prefix {
+	if ptr := defaultAllowedCIDRs.Load(); ptr != nil {
+		return slices.Clone(*ptr)
+	}
+	return nil
+}
+
 func New() *http.Client {
-	return newClient(SafeDialer{}, time.Minute)
+	return NewWithAllowedCIDRs(DefaultAllowedCIDRs())
+}
+
+func NewWithAllowedCIDRs(prefixes []netip.Prefix) *http.Client {
+	return newClient(SafeDialer{AllowedPrefixes: slices.Clone(prefixes)}, time.Minute)
 }
 
 // NewForAI returns a controlled client for a configured AI endpoint. Public
@@ -131,7 +179,7 @@ func NewForAI(baseURL string, timeout time.Duration) (*http.Client, error) {
 	if isLocalAIHost(parsed.Hostname()) {
 		return newClient(localAIDialer{}, timeout), nil
 	}
-	return newClient(SafeDialer{}, timeout), nil
+	return newClient(SafeDialer{AllowedPrefixes: DefaultAllowedCIDRs()}, timeout), nil
 }
 
 func newClient(dialer interface {

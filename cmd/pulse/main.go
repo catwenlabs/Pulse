@@ -102,7 +102,8 @@ func runContext(ctx context.Context, cfg config.Config, ready ...chan<- struct{}
 	ruleStore := postgresstore.NewRuleStore(pool)
 	documentStore := postgresstore.NewDocumentStore(pool)
 	opdsSettingsStore := postgresstore.NewOPDSSettingsStore(pool, credentialCipher)
-	safeHTTPClient := httpclient.New()
+	httpclient.SetDefaultAllowedCIDRs(cfg.AllowCIDRs)
+	safeHTTPClient := httpclient.NewWithAllowedCIDRs(cfg.AllowCIDRs)
 	registry, err := ingestion.NewRegistry(
 		feed.New(safeHTTPClient),
 		jsonapidriver.New(safeHTTPClient),

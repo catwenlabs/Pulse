@@ -134,3 +134,37 @@ func TestAIClientUsesExplicitLocalHostAllowlist(t *testing.T) {
 		t.Fatalf("local AI dialer error = %v, want ErrAddressBlocked", err)
 	}
 }
+
+func TestSafeDialerAllowsConfiguredCIDR(t *testing.T) {
+	var dialed string
+	dialer := SafeDialer{
+		AllowedPrefixes: []netip.Prefix{netip.MustParsePrefix("198.18.0.0/15")},
+		Lookup: func(context.Context, string) ([]netip.Addr, error) {
+			return []netip.Addr{netip.MustParseAddr("198.18.4.231")}, nil
+		},
+		Dial: func(_ context.Context, _, address string) (net.Conn, error) {
+			dialed = address
+			return nil, errors.New("stop after validation")
+		},
+	}
+
+	_, _ = dialer.DialContext(context.Background(), "tcp", "api.newshacker.me:443")
+	if dialed != "198.18.4.231:443" {
+		t.Fatalf("dialed = %q, want %q", dialed, "198.18.4.231:443")
+	}
+
+	// Non-allowlisted private/metadata addresses must remain blocked.
+	blockedDialer := SafeDialer{
+		AllowedPrefixes: []netip.Prefix{netip.MustParsePrefix("198.18.0.0/15")},
+		Lookup: func(context.Context, string) ([]netip.Addr, error) {
+			return []netip.Addr{netip.MustParseAddr("169.254.169.254")}, nil
+		},
+		Dial: func(context.Context, string, string) (net.Conn, error) {
+			t.Fatal("Dial must not be called for non-allowlisted blocked address")
+			return nil, nil
+		},
+	}
+	if _, err := blockedDialer.DialContext(context.Background(), "tcp", "metadata.example:80"); !errors.Is(err, ErrAddressBlocked) {
+		t.Fatalf("DialContext() error = %v, want ErrAddressBlocked", err)
+	}
+}

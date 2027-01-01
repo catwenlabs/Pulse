@@ -1,6 +1,7 @@
 package config
 
 import (
+	"net/netip"
 	"strings"
 	"testing"
 	"time"
@@ -242,5 +243,35 @@ func TestLoadSentryConfiguration(t *testing.T) {
 		}); err == nil {
 			t.Errorf("Load(SENTRY_TRACES_SAMPLE_RATE=%q) error = nil, want error", bad)
 		}
+	}
+}
+
+func TestLoadAllowCIDRs(t *testing.T) {
+	cfg, err := Load(func(key string) (string, bool) {
+		if key == "PULSE_ALLOW_CIDRS" {
+			return "198.18.0.0/15, 10.0.0.1/24", true
+		}
+		return "", false
+	})
+	if err != nil {
+		t.Fatalf("Load() error = %v", err)
+	}
+	want := []netip.Prefix{
+		netip.MustParsePrefix("198.18.0.0/15"),
+		netip.MustParsePrefix("10.0.0.0/24"),
+	}
+	if len(cfg.AllowCIDRs) != len(want) {
+		t.Fatalf("AllowCIDRs = %v, want %v", cfg.AllowCIDRs, want)
+	}
+	for i := range want {
+		if cfg.AllowCIDRs[i] != want[i] {
+			t.Errorf("AllowCIDRs[%d] = %v, want %v", i, cfg.AllowCIDRs[i], want[i])
+		}
+	}
+
+	if _, err := Load(func(key string) (string, bool) {
+		return "not-a-cidr", key == "PULSE_ALLOW_CIDRS"
+	}); err == nil {
+		t.Fatal("Load(invalid PULSE_ALLOW_CIDRS) error = nil, want error")
 	}
 }

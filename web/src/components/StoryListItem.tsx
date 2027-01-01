@@ -345,7 +345,7 @@ export const StoryListItem = memo(function StoryListItem({
           {row.label && <span className="ai-reference-label">{row.label} </span>}
           <HighlightText text={row.sourceLabel} query={row.highlightQuery ?? ''} />
         </span>
-        <strong className="min-w-0 truncate text-base font-semibold leading-6 max-md:col-start-2">
+        <strong className="min-w-0 truncate text-sm font-semibold leading-5 max-md:col-start-2">
           <HighlightText text={row.title} query={row.highlightQuery ?? ''} />
         </strong>
         <time className="text-right text-xs tabular-nums text-muted-foreground max-md:col-start-3" dateTime={row.timestamp}>{row.timestamp ? compactTime(row.timestamp) : ''}</time>
