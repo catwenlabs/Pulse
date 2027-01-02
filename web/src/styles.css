@@ -236,7 +236,6 @@
   .ai-result-card,
   .ai-summary-card {
     @apply mx-auto w-full min-w-0 rounded-2xl border border-border bg-card;
-    box-shadow: var(--shadow-card);
   }
 
   .ai-result-card {
@@ -514,7 +513,7 @@
   }
 
   .ai-status {
-    @apply inline-flex rounded-full px-2.5 py-1 text-xs font-semibold leading-4;
+    @apply inline-flex rounded px-2 py-0.5 text-xs font-medium leading-4;
   }
 
   .ai-status-completed {
@@ -642,8 +641,7 @@
   }
 
   .story-ai-action {
-    @apply rounded-2xl border border-primary/25 bg-card p-5;
-    box-shadow: var(--shadow-card);
+    @apply rounded-2xl border border-border bg-card p-5;
   }
 
   .story-ai-action-heading {
@@ -671,7 +669,7 @@
   }
 
   .story-summary-request-status {
-    @apply shrink-0 rounded-full bg-muted px-2.5 py-1 text-[10px] font-semibold leading-4 text-muted-foreground;
+    @apply shrink-0 rounded bg-muted px-2 py-0.5 text-xs font-medium leading-4 text-muted-foreground;
   }
 
   .story-ai-action-button {

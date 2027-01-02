@@ -104,7 +104,7 @@ export function DocumentsPage({ onOpenDocument }: { onOpenDocument: (id: string,
       ) : documents.length === 0 ? (
         <p className="text-sm text-base-content/60">还没有导入任何文档</p>
       ) : (
-        <ul className="card divide-y divide-base-300 overflow-hidden border border-base-300 bg-base-100 shadow-sm">
+        <ul className="card divide-y divide-base-300 overflow-hidden border border-base-300 bg-base-100">
           {documents.map((doc) => (
             <DocumentRow key={doc.id} document={doc} onOpen={onOpenDocument} onDelete={() => void remove(doc)} />
           ))}

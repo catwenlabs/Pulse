@@ -375,7 +375,7 @@ function StreamShell({
   return (
     <div className="relative grid h-full min-h-0 w-full grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
       <header className={cn(
-        'z-[3] flex min-h-16 items-center justify-between gap-6 border-b border-border bg-card/92 px-5 py-2 backdrop-blur-xl shadow-[var(--shadow-bar)]',
+        'z-[3] flex min-h-14 items-center justify-between gap-6 border-b border-base-300 bg-base-100/95 px-6 py-2 backdrop-blur-xl',
         mobile && 'max-md:grid max-md:grid-cols-[40px_minmax(0,1fr)_auto] max-md:gap-1.5 max-md:min-h-[calc(52px+env(safe-area-inset-top))] max-md:px-3.5 max-md:pt-[env(safe-area-inset-top)]',
       )}>
         {mobile && (
@@ -395,8 +395,8 @@ function StreamShell({
           'flex min-w-0 items-baseline gap-3',
           mobile ? 'max-md:min-w-0' : 'max-md:hidden',
         )}>
-          <h1 className="m-0 truncate text-lg font-[650] leading-[1.1] max-md:text-[15px]">{title}</h1>
-          {!mobile && count && <span className="badge badge-ghost badge-sm flex-none font-medium text-base-content/70">{count}</span>}
+          <h1 className="m-0 truncate text-lg font-semibold leading-6 tracking-tight max-md:text-base">{title}</h1>
+          {!mobile && count && <span className="flex-none text-xs font-medium tabular-nums text-base-content/55">{count}</span>}
         </div>
         <div className={cn(
           'flex w-[min(680px,68%)] items-center justify-end gap-2.5',
@@ -460,7 +460,7 @@ function NavigationDropIndicator({ active }: { active: boolean }) {
 function UnreadBadge({ count, className }: { count: number; className?: string }) {
   if (!count) return null
   return (
-    <span className={cn('badge badge-ghost badge-xs shrink-0 font-semibold tabular-nums text-base-content/70', className)}>
+    <span className={cn('shrink-0 text-xs font-normal tabular-nums text-base-content/55', className)}>
       {count}
     </span>
   )
@@ -1326,7 +1326,7 @@ export function AppContent({
             >
               <Menu className="size-5" aria-hidden="true" />
             </Button>
-            <h1 className="m-0 truncate text-[15px] font-[650] leading-[1.1] text-foreground">{mobileTitle}</h1>
+            <h1 className="m-0 truncate text-base font-semibold leading-6 text-foreground">{mobileTitle}</h1>
             <ThemeToggleButton
               preference={theme.preference}
               daisyTheme={theme.daisyTheme}
@@ -1348,39 +1348,39 @@ export function AppContent({
         )}
         {activeView === 'sources' || (activeView === 'tools' && tool === 'sources') ? (
           <>
-        <header className="mx-auto mb-8 flex w-full max-w-[1280px] items-end justify-between gap-6 max-md:mb-6 max-md:flex-col max-md:items-stretch max-md:px-4 max-md:pt-6">
+        <header className="mx-auto mb-6 flex w-full max-w-[1280px] items-end justify-between gap-6 max-md:mb-5 max-md:flex-col max-md:items-stretch max-md:px-4 max-md:pt-6">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">LIBRARY</p>
-            <h1 className="m-0 font-serif text-4xl font-semibold tracking-tight text-foreground max-md:text-3xl">信息源</h1>
-            <p className="mb-0 mt-2 text-sm leading-6 text-muted-foreground">管理 Pulse 持续关注的 RSS、API、网页与推送来源。</p>
+            <p className="mb-1.5 text-xs font-medium uppercase tracking-widest text-base-content/55">LIBRARY</p>
+            <h1 className="m-0 text-2xl font-semibold tracking-tight text-base-content">信息源</h1>
+            <p className="mb-0 mt-1.5 text-sm leading-6 text-base-content/65">管理 Pulse 持续关注的 RSS、API、网页与推送来源。</p>
           </div>
-          <div className="flex shrink-0 gap-2.5 max-md:w-full">
-            <a className={buttonVariants({ variant: 'secondary', className: 'max-md:flex-1' })} href="/api/v1/opml/export">导出 OPML</a>
-            <Button className="max-md:flex-1" onClick={() => setShowCreate(true)}>
+          <div className="flex shrink-0 items-center gap-2 max-md:w-full">
+            <a className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'max-md:flex-1' })} href="/api/v1/opml/export">导出 OPML</a>
+            <Button size="sm" className="max-md:flex-1" onClick={() => setShowCreate(true)}>
               <Plus className="size-4" aria-hidden="true" /> 添加信息源
             </Button>
           </div>
         </header>
 
-        <section className="card mx-auto w-full max-w-[1280px] overflow-hidden border border-base-300 bg-base-100 shadow-sm max-md:mb-6 max-md:w-[calc(100%-2rem)]" aria-labelledby="source-heading">
-          <div className="flex items-center justify-between border-b border-base-300 bg-base-200/50 px-5 py-4">
-            <div>
-              <h2 className="m-0 text-base font-semibold text-base-content" id="source-heading">全部信息源</h2>
-              <span className="mt-1 block text-xs text-base-content/60">{sources.length} 个来源</span>
+        <section className="card mx-auto w-full max-w-[1280px] overflow-hidden border border-base-300 bg-base-100 max-md:mb-6 max-md:w-[calc(100%-2rem)]" aria-labelledby="source-heading">
+          <div className="flex items-center justify-between border-b border-base-300 bg-base-200/40 px-5 py-3.5">
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="m-0 text-sm font-semibold text-base-content" id="source-heading">全部信息源</h2>
+              <span className="text-xs tabular-nums text-base-content/55">{sources.length} 个来源</span>
             </div>
             <Button variant="ghost" size="icon" aria-label="重新载入" onClick={() => void load()}><RefreshCw className="size-4" aria-hidden="true" /></Button>
           </div>
 
-          {loading && <div className="grid min-h-[250px] place-items-center gap-2 text-center text-[13px] text-base-content/60"><span className="loading loading-spinner loading-md text-primary" aria-hidden="true" /><span>正在同步信息源…</span></div>}
+          {loading && <div className="grid min-h-[240px] place-items-center gap-2 text-center text-sm text-base-content/60"><span className="loading loading-spinner loading-md text-primary" aria-hidden="true" /><span>正在同步信息源…</span></div>}
           {!loading && loadError && (
-            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-error">
+            <div className="grid min-h-[240px] place-items-center gap-2 text-center text-sm text-error">
               <strong>暂时无法加载</strong>
               <span>{loadError}</span>
               <Button variant="ghost" size="sm" className="text-primary underline" onClick={() => void load()}>重试</Button>
             </div>
           )}
           {!loading && !loadError && sources.length === 0 && (
-            <div className="grid min-h-[250px] place-items-center gap-[7px] text-center text-[13px] text-base-content/60">
+            <div className="grid min-h-[240px] place-items-center gap-2 text-center text-sm text-base-content/60">
               <strong>还没有信息源</strong>
               <span>添加一个 RSS Feed，开始构建你的阅读中枢。</span>
             </div>
@@ -1388,25 +1388,25 @@ export function AppContent({
           {!loading && !loadError && sources.length > 0 && (
             <div>
               {sources.map((source) => (
-                <article className="grid min-h-[88px] grid-cols-[42px_minmax(180px,1fr)_110px_minmax(180px,240px)_auto] items-center gap-4 border-b border-base-300 px-5 py-4 last:border-b-0 hover:bg-base-200/40 max-lg:grid-cols-[42px_minmax(180px,1fr)_110px_auto] max-md:grid-cols-[40px_minmax(0,1fr)] max-md:gap-x-3 max-md:px-4" key={source.id}>
+                <article className="grid min-h-[76px] grid-cols-[40px_minmax(180px,1fr)_100px_minmax(180px,240px)_auto] items-center gap-4 border-b border-base-300 px-5 py-3.5 last:border-b-0 hover:bg-base-200/40 max-lg:grid-cols-[40px_minmax(180px,1fr)_100px_auto] max-md:grid-cols-[40px_minmax(0,1fr)] max-md:gap-x-3 max-md:px-4" key={source.id}>
                   <div className="avatar avatar-placeholder" aria-hidden="true">
-                    <div className="w-10 rounded-xl bg-primary/15 font-serif text-lg font-semibold text-primary">
+                    <div className="w-9 rounded-lg bg-primary/12 text-sm font-semibold text-primary">
                       <span>{source.name.slice(0, 1).toUpperCase()}</span>
                     </div>
                   </div>
                   <div className="min-w-0">
                     <div className="flex min-w-0 items-center gap-2">
-                      <h3 className="m-0 truncate text-sm font-semibold text-base-content">{source.name}</h3>
-                      <span className="badge badge-soft badge-xs shrink-0 uppercase tracking-wide">{source.kind}</span>
+                      <h3 className="m-0 truncate text-sm font-medium text-base-content">{source.name}</h3>
+                      <span className="shrink-0 rounded bg-base-200 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-base-content/65">{source.kind}</span>
                     </div>
-                    <p className="mb-0 mt-1 truncate text-xs text-base-content/60" title={source.locator}>{source.locator}</p>
+                    <p className="mb-0 mt-1 truncate text-xs text-base-content/55" title={source.locator}>{source.locator}</p>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-base-content/70 max-md:col-start-2 max-md:row-start-2">
                     <span className={cn('status status-sm', source.enabled && 'status-success')} />
                     {source.enabled ? '已启用' : '已暂停'}
                   </div>
                   {health[source.id] && (
-                    <div className="grid min-w-[180px] gap-0.5 text-[11px] leading-4 text-muted-foreground max-lg:hidden" aria-label={`${source.name} 抓取诊断`}>
+                    <div className="grid min-w-[180px] gap-0.5 text-xs leading-4 tabular-nums text-base-content/60 max-lg:hidden" aria-label={`${source.name} 抓取诊断`}>
                       <span>状态 {health[source.id].status}</span>
                       {health[source.id].last_requested_at && <span>最近 {formatTime(health[source.id].last_requested_at!)}</span>}
                       <span>{health[source.id].candidate_count} 候选 · {health[source.id].new_count} 新增 · {health[source.id].updated_count} 更新</span>
@@ -1816,14 +1816,14 @@ function SavePage({
           {loading && <p className="m-0 text-xs text-muted-foreground">正在加载 Manual Source…</p>}
           {!loading && loadError && <p className="m-0 text-xs" role="alert">{loadError}</p>}
           {!loading && !loadError && manualSources.length === 0 && (
-            <div className="grid gap-1 rounded-lg bg-muted p-[13px] text-xs leading-normal text-muted-foreground">
+            <div className="grid gap-1 rounded-lg bg-muted p-3 text-xs leading-normal text-muted-foreground">
               <strong>还没有 Manual Source</strong>
               <span>Pulse 会在你确认后创建“网页收藏”，不会创建隐藏 Source。</span>
             </div>
           )}
           {error && <p className="m-0 text-xs" role="alert">{error}</p>}
-          {success && <p className="m-0 rounded-lg bg-success/15 px-[13px] py-[11px] text-xs text-success" role="status">{success}</p>}
-          <div className="mt-[7px] flex justify-end gap-[9px] max-md:flex-wrap">
+          {success && <p className="m-0 rounded-lg bg-success/15 px-3 py-2.5 text-xs text-success" role="status">{success}</p>}
+          <div className="mt-2 flex justify-end gap-2 max-md:flex-wrap">
             <Button variant="secondary" type="button" onClick={onClose}>关闭</Button>
             {manualSources.length > 0 ? (
               <Button type="submit" disabled={saving || loading}>
@@ -1877,7 +1877,7 @@ function BookmarkletSettingsPage() {
         </Button>
       </header>
 
-      <div className="grid min-w-0 grid-cols-1 gap-6 rounded-xl border bg-card p-6 shadow-sm max-md:p-4">
+      <div className="grid min-w-0 grid-cols-1 gap-6 rounded-xl border border-base-300 bg-base-100 p-6 max-md:p-4">
         <label className="grid min-w-0 gap-2 text-sm">
           <span className="font-medium text-foreground">Bookmarklet 代码</span>
           <Textarea
@@ -2157,11 +2157,11 @@ function DeleteSourceDialog({
       >
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">ARCHIVE SOURCE</p>
         <DialogTitle>删除信息源？</DialogTitle>
-        <DialogDescription className="mb-[25px] mt-[9px] text-[13px] leading-normal text-muted-foreground">
+        <DialogDescription className="mb-6 mt-2 text-sm leading-normal text-muted-foreground">
           “{source.name}”将停止抓取并从订阅列表中移除。
         </DialogDescription>
-        <p className="-mt-2.5 mb-6 rounded-lg bg-muted px-[13px] py-3 text-xs leading-relaxed text-muted-foreground">已经抓取的文章、收藏和笔记都会保留。</p>
-        <div className="mt-[7px] flex justify-end gap-[9px] max-md:flex-wrap">
+        <p className="-mt-2 mb-6 rounded-lg bg-muted px-3 py-3 text-xs leading-relaxed text-muted-foreground">已经抓取的文章、收藏和笔记都会保留。</p>
+        <div className="mt-2 flex justify-end gap-2 max-md:flex-wrap">
           <Button variant="secondary" disabled={deleting} onClick={onCancel} autoFocus>取消删除</Button>
           <Button
             variant="destructive"
@@ -2533,10 +2533,10 @@ function Reader({
       themeToggle={themeToggle}
       actions={<>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
             className={cn(
-              'h-9 shrink-0 border-border bg-background text-foreground shadow-sm',
+              'h-8 shrink-0 font-medium text-base-content/75 hover:text-base-content',
               mobile && 'max-md:size-9 max-md:px-0',
             )}
             disabled={markingAllRead}
@@ -2548,12 +2548,12 @@ function Reader({
           </Button>
           {mobile ? (
             mobileSearchOpen ? (
-              <div className="flex items-center gap-0.5">
+              <div className="flex items-center gap-1">
                 <div className="relative">
-                  <Search className="pointer-events-none absolute left-2 top-1/2 z-[1] size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                  <Search className="pointer-events-none absolute left-2.5 top-1/2 z-[1] size-4 -translate-y-1/2 text-base-content/50" strokeWidth={1.75} aria-hidden="true" />
                   <Input
                     autoFocus
-                    className="h-9 w-[min(42vw,11rem)] border-border bg-background pl-8 pr-2 text-sm text-foreground shadow-sm focus-visible:ring-2 focus-visible:ring-ring/20"
+                    className="h-8 w-[min(42vw,11rem)] border-transparent bg-base-200/75 pl-8 pr-2 text-sm text-base-content focus-visible:border-base-300 focus-visible:bg-base-100"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     onKeyDown={(event) => {
@@ -2565,7 +2565,7 @@ function Reader({
                 </div>
                 <Button
                   unstyled
-                  className="btn btn-ghost btn-square btn-sm size-9 text-base-content/70 hover:text-base-content"
+                  className="btn btn-ghost btn-square btn-sm size-8 text-base-content/70 hover:text-base-content"
                   aria-label="关闭搜索"
                   onClick={() => setMobileSearchOpen(false)}
                 >
@@ -2579,15 +2579,15 @@ function Reader({
                 aria-label="打开搜索"
                 onClick={() => setMobileSearchOpen(true)}
               >
-                <Search className="size-[18px]" aria-hidden="true" />
+                <Search className="size-4" strokeWidth={1.75} aria-hidden="true" />
               </Button>
             )
           ) : (
-            <label className="relative w-[min(390px,55%)]">
+            <label className="relative w-[min(320px,50%)]">
               <span className="sr-only">搜索文章</span>
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 z-[1] size-[22px] -translate-y-1/2 text-muted-foreground" strokeWidth={2.25} aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 z-[1] size-4 -translate-y-1/2 text-base-content/50" strokeWidth={1.75} aria-hidden="true" />
               <Input
-                className="h-9 w-full border-border bg-background pl-10 pr-3 text-sm text-foreground shadow-sm focus-visible:ring-2 focus-visible:ring-ring/20"
+                className="h-8 w-full border-transparent bg-base-200/75 pl-8 pr-3 text-sm text-base-content focus-visible:border-base-300 focus-visible:bg-base-100"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="搜索文章"
@@ -2794,12 +2794,12 @@ function CreateSourceDialog({
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">NEW SOURCE</p>
         <DialogTitle>添加信息源</DialogTitle>
         {mode === 'single' && (
-          <div className="mt-3.5 flex gap-2 text-[10px] font-bold text-muted-foreground" aria-label="配置步骤">
-            <span className={cn('rounded-full bg-muted px-2.5 py-1 text-muted-foreground', !preview && 'bg-primary text-primary-foreground', preview && 'bg-emerald-100 text-emerald-700')}>1 配置</span>
-            <span className={cn('rounded-full bg-muted px-2.5 py-1 text-muted-foreground', preview && 'bg-primary text-primary-foreground')}>2 预览并保存</span>
+          <div className="mt-3 flex gap-2 text-xs font-medium text-muted-foreground" aria-label="配置步骤">
+            <span className={cn('rounded bg-muted px-2 py-1 text-muted-foreground', !preview && 'bg-primary text-primary-foreground', preview && 'bg-success/15 text-success')}>1 配置</span>
+            <span className={cn('rounded bg-muted px-2 py-1 text-muted-foreground', preview && 'bg-primary text-primary-foreground')}>2 预览并保存</span>
           </div>
         )}
-        <DialogDescription className="mb-[25px] mt-[9px] text-[13px] leading-normal text-muted-foreground">
+        <DialogDescription className="mb-6 mt-2 text-sm leading-normal text-muted-foreground">
           {mode === 'opml'
             ? '从其他阅读器导出的 OPML 文件批量导入订阅；已存在的订阅会自动跳过，不会被覆盖。'
             : '先临时抓取并检查文章身份；确认前不会写入数据库。'}
@@ -2884,12 +2884,12 @@ function CreateSourceDialog({
             />
           </label>
           {kind === 'json-api' && (
-            <div className="grid gap-3.5 rounded-[9px] border border-border bg-muted/50 p-[15px]">
+            <div className="grid gap-3 rounded-lg border border-border bg-muted/50 p-4">
               <label>
                 <span>列表路径</span>
                 <Input required value={itemsPath} onChange={(event) => setItemsPath(event.target.value)} placeholder="data.items" />
               </label>
-              <div className="grid grid-cols-3 gap-[9px] max-md:grid-cols-1">
+              <div className="grid grid-cols-3 gap-2 max-md:grid-cols-1">
                 <label>
                   <span>ID 字段</span>
                   <Input required value={idField} onChange={(event) => setIDField(event.target.value)} placeholder="id" />
@@ -2936,7 +2936,7 @@ function CreateSourceDialog({
             </div>
           )}
           {kind === 'html' && (
-            <div className="grid gap-3.5 rounded-[9px] border border-border bg-muted/50 p-[15px]">
+            <div className="grid gap-3 rounded-lg border border-border bg-muted/50 p-4">
               <label>
                 <span>页面模式</span>
                 <Select value={htmlMode} onChange={(event) => setHTMLMode(event.target.value)}>
@@ -2950,7 +2950,7 @@ function CreateSourceDialog({
                   <Input required value={itemSelector} onChange={(event) => setItemSelector(event.target.value)} placeholder="article.card" />
                 </label>
               )}
-              <div className="grid grid-cols-3 gap-[9px] max-md:grid-cols-1">
+              <div className="grid grid-cols-3 gap-2 max-md:grid-cols-1">
                 <label>
                   <span>标题选择器</span>
                   <Input required value={titleSelector} onChange={(event) => setTitleSelector(event.target.value)} placeholder="h2.title" />
@@ -2984,13 +2984,13 @@ function CreateSourceDialog({
           )}
           {error && <p className="m-0 text-xs" role="alert">{error}</p>}
           {preview && (
-            <div className="overflow-hidden rounded-[9px] border border-input bg-muted/40">
-              <div className="flex justify-between border-b border-border px-3 py-[11px] text-[11px] text-success">
+            <div className="overflow-hidden rounded-lg border border-input bg-muted/40">
+              <div className="flex justify-between border-b border-border px-3 py-2.5 text-xs text-success">
                 <strong>连接成功</strong>
-                <span>发现 {preview.candidates.length} 条预览内容</span>
+                <span className="tabular-nums">发现 {preview.candidates.length} 条预览内容</span>
               </div>
               {kind === 'html' && (
-                <div className="bg-base-200 px-3 py-[7px] text-[9px] font-bold tracking-[.08em] text-base-content/70">
+                <div className="bg-base-200 px-3 py-2 text-xs font-medium text-base-content/70">
                   选择器提取预览
                 </div>
               )}
@@ -3007,7 +3007,7 @@ function CreateSourceDialog({
               </div>
             </div>
           )}
-          <div className="mt-[7px] flex justify-end gap-[9px] max-md:flex-wrap">
+          <div className="mt-2 flex justify-end gap-2 max-md:flex-wrap">
             <Button variant="secondary" type="button" onClick={onClose}>取消</Button>
             {mode === 'opml' && (
               <Button type="submit" disabled={!opmlFile || importing}>
